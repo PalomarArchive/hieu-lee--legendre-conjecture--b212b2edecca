@@ -14,13 +14,15 @@ The frontier map connects the Lean proofs to current work on short intervals, ex
 
 ### One-sided cancellation research
 
+Lean proves [cancellation for almost all square centers](docs/18-dyadic-cancellation.md) without RH. For each fixed $0<\delta\le1$, at most $O_\delta(\log^4 N)$ indices $N\le n<2N$ admit a zeta-zero cosine sum of absolute size at least $\delta N$ at any cutoff up to $32N$. The [full-window criterion](LegendreConjecture/ExceptionalTransfer.lean) needs two more estimates for eventual Legendre. One controls the smooth explicit formula. The other bounds a single signed average below $1/2$ by a fixed margin at every sufficiently large index.
+
 The [exact cosine filter](docs/10-exact-cosine-filter.md) removes every proper prime power without erasing a prime. Under the stated explicit formula, a strict inequality between two weighted integrals is equivalent to a prime in the interval. A matrix built from $4n-1$ exact samples recovers the prime count by rank. Proving that rank is always positive remains open. [ExactCosineCriterion.lean](LegendreConjecture/ExactCosineCriterion.lean) · [PrimeCountFromSamples.lean](LegendreConjecture/PrimeCountFromSamples.lean)
 
 The [moving-window proof](docs/11-moving-zero-windows.md#what-lean-proves) gives uniform decay of the prime signal’s relative mean square on long windows at prime-free anchors. The remaining task is to separate the zero deficit from the error in the explicit formula. A [finite-height variant](docs/13-finite-height-cosine-test.md) gives a separation threshold on paper. The [tensor comparison](docs/12-tensor-gap-transfer.md) explains why a single gap has insufficient weight for the current ERH argument and why a localized upper bound faces an oscillation obstruction.
 
 The [alignment analysis](docs/14-alignment-orbits.md) shows on paper, under RH, why shifting the zero cutoff by $2\pi(n^2+n+1/2)$ nearly reverses the signed deviation on long windows. It characterizes persistent alignment by a weighted count of prime powers near the midpoint. Lean verifies the [finite shift bound](LegendreConjecture/HalfIntegerWindow.lean) and [resonance argument](LegendreConjecture/PrimeResonance.lean). The missing step is a lower bound at every anchor.
 
-The [integer sampling formulas](docs/15-integer-sampling.md) use a different center for each integer. The paper argument recovers the prime count from zeros through height $O(n^2)$, or $O(n^2/\log n)$ with a local sieve and potentially large signed weights. Lean checks the [arithmetic error per term](LegendreConjecture/IntegerSampling.lean) and [classification threshold](LegendreConjecture/SampledPrimeCount.lean). The analytic error estimates remain outside Lean.
+The [integer sampling formulas](docs/15-integer-sampling.md) use a different center for each integer. The paper argument recovers the prime count from zeros through height $O(n^2)$, or $O(n^2/\log n)$ with a local sieve and potentially large signed weights. Lean checks the [total arithmetic error and classification threshold](LegendreConjecture/SamplingLeakage.lean) and the [local sieve bound](LegendreConjecture/SamplingSieveBound.lean). Reconstructing these samples from the finite zero data still requires analytic estimates.
 
 ### Other verified results and reductions
 

@@ -39,11 +39,14 @@ public import LegendreConjecture.SubSelbergShortIntervalConcentration
 public import LegendreConjecture.UnconditionalPrimeGapRecord
 public import LegendreConjecture.SharpRHPrimeFreeConstants
 public import LegendreConjecture.OneSidedZeros
+public import LegendreConjecture.ExceptionalTransfer
 public import LegendreConjecture.LongWindowCriterion
 public import LegendreConjecture.HalfIntegerWindow
 public import LegendreConjecture.PrimeResonance
 public import LegendreConjecture.SampledPrimeCount
 public import LegendreConjecture.SievedSampling
+public import LegendreConjecture.SamplingLeakage
+public import LegendreConjecture.SamplingSieveBound
 public import LegendreConjecture.PrimeCountFromSamples
 public import LegendreConjecture.IsolatedFilter
 public import LegendreConjecture.SpacingRadical

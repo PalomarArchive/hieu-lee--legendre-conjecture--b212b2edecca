@@ -111,7 +111,9 @@ uniformly in the integer anchor. It follows from $|E_n|=o(1)$ and (3), and the s
 
 ## What Lean checks
 
-[OneSidedZeros.lean](../LegendreConjecture/OneSidedZeros.lean) uses $A_n(t)=C_n(tT)/T$. The window is open at the lower endpoint, which has measure zero. Lean checks the kernel bounds, the sublinear contribution from proper prime powers, and the integral argument. The three inputs grouped in `AnchorEstimates` are a uniform bound $K$ in (3), the lower direction of (1) with loss $1/4000$, and the weighted negative part of the low kernel bounded by $4f(1/2)/\pi^2+1/4000$. The proofs of those inputs above are on paper.
+[OneSidedZeros.lean](../LegendreConjecture/OneSidedZeros.lean) uses $A_n(t)=C_n(tT)/T$. The window is open at the lower endpoint, which has measure zero. Lean checks the kernel bounds, the sublinear contribution from proper prime powers, and the integral argument. The three inputs grouped in `AnchorEstimates` are a uniform bound $K$ in (3), the lower direction of (1) with loss $1/4000$, and the weighted negative part of the low kernel bounded by $4f(1/2)/\pi^2+1/4000$. [ExceptionalTransfer.lean](../LegendreConjecture/ExceptionalTransfer.lean) supplies the first two estimates eventually if the smooth discrepancy has absolute value at most $1/8000$ on the window. The aggregate low-cutoff estimate remains on paper.
+
+The [full-window argument](18-dyadic-cancellation.md) avoids this last estimate. It also proves unconditionally that only $O(\log^4 N)$ anchors per dyadic block can have even one exceptional cutoff in the original test. The quantifier over every sufficiently large anchor remains essential.
 
 With the proper-power contribution bounded by $1/4000$, the formal lower bound for an empty interval is
 $$

@@ -77,20 +77,17 @@ private theorem sum_cosine_rows {ι : Type*} (S : Finset ι) (b c : ι → ℝ)
       simp only [d, ← mul_sum, mul_comm R]
       exact mul_le_mul_of_nonneg_left (hrow i hi) (mul_nonneg (hb i hi) (sq_nonneg _))
 
-/-- A uniform bound on the weighted cosine rows controls the weighted sine second moment. -/
-theorem weighted_sine_window_second_moment_le {ι : Type*} (S : Finset ι) (b u : ι → ℝ)
-    {p q : ℝ} (hpq : p ≤ q) (w : ℝ → ℝ) (hw : Continuous w) (hw0 : ∀ t, 0 ≤ w t)
-    (R : ℝ) (hb : ∀ i ∈ S, 0 ≤ b i)
+/-- Joint energy of the real and imaginary parts of a finite exponential sum. -/
+theorem weighted_trig_moment_le {ι : Type*} (S : Finset ι) (b u d : ι → ℝ)
+    {p q : ℝ} (w : ℝ → ℝ) (hw : Continuous w) (R : ℝ) (hb : ∀ i ∈ S, 0 ≤ b i)
     (hrow : ∀ i ∈ S, ∑ j ∈ S, b j * |∫ t in p..q, w t * cos (t * (u i - u j))| ≤ R) :
-    (∫ t in p..q, w t * (∑ i ∈ S, b i * sin (t * u i) / u i) ^ 2) ≤
-      R * ∑ i ∈ S, b i / u i ^ 2 := by
-  let c i := b i * (u i)⁻¹
+    (∫ t in p..q, w t * ((∑ i ∈ S, b i * d i * cos (t * u i)) ^ 2 +
+      (∑ i ∈ S, b i * d i * sin (t * u i)) ^ 2)) ≤ R * ∑ i ∈ S, b i * d i ^ 2 := by
+  let c i := b i * d i
   let f (t : ℝ) := ∑ i ∈ S, c i * sin (t * u i)
   let g (t : ℝ) := ∑ i ∈ S, c i * cos (t * u i)
   let F i j (t : ℝ) := c i * c j * (w t * cos (t * (u i - u j)))
   let K i j := ∫ t in p..q, w t * cos (t * (u i - u j))
-  have hf : Continuous f := by dsimp [f]; fun_prop
-  have hg : Continuous g := by dsimp [g]; fun_prop
   have hF (i j : ι) : Continuous (F i j) := by dsimp [F]; fun_prop
   have hsum : (fun t ↦ w t * (g t ^ 2 + f t ^ 2)) =
       fun t ↦ ∑ i ∈ S, ∑ j ∈ S, F i j t := by
@@ -107,6 +104,32 @@ theorem weighted_sine_window_second_moment_le {ι : Type*} (S : Finset ι) (b u 
     dsimp [K]
     rw [show u j - u i = -(u i - u j) by ring]
     simp only [mul_neg, cos_neg]
+  change (∫ t in p..q, w t * (g t ^ 2 + f t ^ 2)) ≤ _
+  calc
+    _ = ∑ i ∈ S, ∑ j ∈ S, c i * c j * K i j := by
+      rw [show (∫ t in p..q, w t * (g t ^ 2 + f t ^ 2)) =
+        ∫ t in p..q, ∑ i ∈ S, ∑ j ∈ S, F i j t from congrArg
+          (fun H : ℝ → ℝ ↦ ∫ t in p..q, H t) hsum]
+      rw [integral_finsetSum (fun i _ ↦ (continuous_finsetSum S
+        (fun j _ ↦ hF i j)).intervalIntegrable _ _)]
+      apply sum_congr rfl
+      intro i _
+      rw [integral_finsetSum (fun j _ ↦ (hF i j).intervalIntegrable _ _)]
+      exact sum_congr rfl fun j _ ↦ integral_const_mul _ _
+    _ ≤ _ := sum_cosine_rows S b d K R hb hsym hrow
+
+/-- A uniform bound on the weighted cosine rows controls the weighted sine second moment. -/
+theorem weighted_sine_window_second_moment_le {ι : Type*} (S : Finset ι) (b u : ι → ℝ)
+    {p q : ℝ} (hpq : p ≤ q) (w : ℝ → ℝ) (hw : Continuous w) (hw0 : ∀ t, 0 ≤ w t)
+    (R : ℝ) (hb : ∀ i ∈ S, 0 ≤ b i)
+    (hrow : ∀ i ∈ S, ∑ j ∈ S, b j * |∫ t in p..q, w t * cos (t * (u i - u j))| ≤ R) :
+    (∫ t in p..q, w t * (∑ i ∈ S, b i * sin (t * u i) / u i) ^ 2) ≤
+      R * ∑ i ∈ S, b i / u i ^ 2 := by
+  let c i := b i * (u i)⁻¹
+  let f (t : ℝ) := ∑ i ∈ S, c i * sin (t * u i)
+  let g (t : ℝ) := ∑ i ∈ S, c i * cos (t * u i)
+  have hf : Continuous f := by dsimp [f]; fun_prop
+  have hg : Continuous g := by dsimp [g]; fun_prop
   have hterm (i : ι) (t : ℝ) : b i * sin (t * u i) / u i = c i * sin (t * u i) := by
     dsimp [c]
     ring
@@ -118,19 +141,9 @@ theorem weighted_sine_window_second_moment_le {ι : Type*} (S : Finset ι) (b u 
         ((hw.mul ((hg.pow 2).add (hf.pow 2))).intervalIntegrable _ _)
       intro t _
       exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (sq_nonneg _)) (hw0 t)
-    _ = ∑ i ∈ S, ∑ j ∈ S, c i * c j * K i j := by
-      rw [show (∫ t in p..q, w t * (g t ^ 2 + f t ^ 2)) =
-        ∫ t in p..q, ∑ i ∈ S, ∑ j ∈ S, F i j t from congrArg
-          (fun H : ℝ → ℝ ↦ ∫ t in p..q, H t) hsum]
-      rw [integral_finsetSum (fun i _ ↦ (continuous_finsetSum S
-        (fun j _ ↦ hF i j)).intervalIntegrable _ _)]
-      apply sum_congr rfl
-      intro i _
-      rw [integral_finsetSum (fun j _ ↦ (hF i j).intervalIntegrable _ _)]
-      exact sum_congr rfl fun j _ ↦ integral_const_mul _ _
     _ ≤ _ := by
       simpa only [c, inv_pow] using
-        sum_cosine_rows S b (fun i ↦ (u i)⁻¹) K R hb hsym hrow
+        weighted_trig_moment_le S b u (fun i ↦ (u i)⁻¹) w hw R hb hrow
 
 theorem sine_window_second_moment_le {ι : Type*} (S : Finset ι) (b u : ι → ℝ)
     (a L M : ℝ) (hL : 0 < L) (hb : ∀ i ∈ S, 0 ≤ b i)

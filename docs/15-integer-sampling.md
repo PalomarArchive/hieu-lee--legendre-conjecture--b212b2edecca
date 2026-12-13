@@ -41,7 +41,7 @@ $$
  |\operatorname{sinc}(\pi v)|\le |v|/m,\qquad
  |f(v)|\le \frac1{ma^4|v|^3}.
 $$
-[IntegerSampling.lean](../LegendreConjecture/IntegerSampling.lean) checks these inequalities. Summing over $k\ne m$ costs $O_a(\log m/m)$ since $k\asymp m$ and $\sum_{j\ge1}j^{-3}<\infty$.
+[IntegerSampling.lean](../LegendreConjecture/IntegerSampling.lean) checks these inequalities. [SamplingLeakage.lean](../LegendreConjecture/SamplingLeakage.lean) proves a total arithmetic error at most $128\log m/(ma^4)$ for $m\ge3$ and $a>0$. The finite sample may use any set of positive integers containing $m$ in $|\log(k/m)|\le1$ and any taper of absolute value at most one with value one at $m$. For $ma^4>512$ the arithmetic sample passes the three-quarter-log threshold exactly at primes. The equality with a reconstruction from zeros still requires the analytic steps below.
 
 For $|\tau|\le1/2$ write $R_\tau(z)=\eta(z)e^{\tau z}-1-\tau z$. Taylor's theorem and the linear tails give $|R_\tau^{(j)}(z)|\ll |z|^{2-j}$ for $j=0,1,2$ with the constant bound for $j=2$. Each of $f,f',f''$ is $O_a((1+|v|)^{-5})$. The function $f(v)R_\tau(v/m)$ and its first two derivatives therefore have $L^1$ norms $O_a(m^{-2})$. Two integrations by parts give
 $$
@@ -74,7 +74,7 @@ The second sum can be computed with primes at most $n$. By (1), $A_n$ equals the
 
 Put $R=\lfloor m^{1/5}\rfloor$, $U=R/\log R$, and take all integers $j$ with $0<|j|\le R$ for which $m+j$ has no prime divisor $\le R$. Denote this set by $\mathcal J$. Constructing it never calls for a primality decision about $m$ or any surviving neighbor.
 
-**Sieve estimate.** For $2\le h\le R$ the number of surviving $j$ with $|j|\le h$ is $O(h/\log(2h))$. Here is a short proof for large $h$. Let $Q=\lfloor h^{1/5}\rfloor$, $e(t)=e^{2\pi it}$ and form
+**Sieve estimate.** For $2\le h\le R$ the number of surviving $j$ with $|j|\le h$ is $O(h/\log(2h))$. [SamplingSieveBound.lean](../LegendreConjecture/SamplingSieveBound.lean) proves the upper bound $32h/\log(2h)$ for $\log h\ge16$ and $m\ge h+2$ using the project's interval sieve. Here is another proof for large $h$. Let $Q=\lfloor h^{1/5}\rfloor$, $e(t)=e^{2\pi it}$ and form
 $$
  G=\sum_{d\le Q}\frac{\mu^2(d)}{\varphi(d)},\qquad
  A(l)=\sum_{d\le Q}\frac{\mu(d)}{\varphi(d)}
