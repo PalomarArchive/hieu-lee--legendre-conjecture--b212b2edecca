@@ -44,12 +44,15 @@ export LEAN_PATH="$PWD:$paths"
 cp "$parser" Parse.lean
 lean -o Parse.olean -c Parse.c Parse.lean
 leanc -O2 -DLEAN_EXPORTING -shared -fPIC -o libParse.so Parse.c
-cp "$src"/{MathlibNames,Replay,ABC,GRH,Applications}.lean .
+cp "$src"/*.lean .
 lean -o Replay.olean Replay.lean
 mkdir -p LegendreConjecture/Frontier
 for m in IntervalPowers PowerFilterCount PronicPowerDistance AbcSpecialization ZetaHalfPlane \
     Basic GapPacking Frontier/PrimeGaps PrimePowers Frontier/SquarePsi OneSidedKernel \
-    ZetaZeroWindow OneSidedZeros PronicSignal WindowEnergy MovingWindowCriterion; do
+    ZetaZeroWindow OneSidedZeros PronicSignal WindowEnergy MovingWindowCriterion \
+    IntervalMultiples IntervalUpperSieve ShellEnergy CutoffMoment FrequencyMass UniformWindows \
+    PrimeSignalEnergy DeficitTransfer LongWindowCriterion MovingRadical RadicalExponents \
+    SpacingGap SpacingRadical HyperbolaForest RowGeometry MovingRadicalRows; do
   cp "$root/LegendreConjecture/$m.lean" "LegendreConjecture/$m.lean"
   lean -o "LegendreConjecture/$m.olean" "LegendreConjecture/$m.lean"
 done
@@ -94,9 +97,16 @@ prepare_slice erh ExtendedRiemannHypothesis 496f3f5c8d6c1e6eabbbbdccc66b1eeece90
   OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis \
   OAI.NumberTheory.GRH.generalized_riemann_hypothesis
 
-for module in ABC GRH; do
+prepare_slice abc SharpHigherABC 7319fafff1c71f0941f6df58ef9e4051dedffd39264968b06f59304ede1b701a \
+  1e062d15d089a74a0c8a8f561829717d3e12d998315a97f14e22d026790c3989 \
+  OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc
+
+for module in ABC GRH Higher; do
   lean --load-dynlib=./libParse.so -o "$module.olean" "$module.lean"
   echo "Checked $module"
 done
-lean -o Applications.olean Applications.lean
-echo "Checked one-sided applications"
+for module in RationalHeight RationalSupport RationalFour ExceptionalDirections PolynomialResidue \
+    MovingBound RowStrip Applications; do
+  lean -o "$module.olean" "$module.lean"
+  echo "Checked $module"
+done

@@ -42,4 +42,26 @@ $$
 $$
 Bound the squared sine sum by the squared modulus of the complex exponential sum with coefficients $b_i/u_i$. Pair the terms using $2/|u_i u_j|\le1/u_i^2+1/u_j^2$. This proves the exterior contribution to (1). Combining the three errors proves (1).
 
-[WindowEnergy.lean](../LegendreConjecture/WindowEnergy.lean) proves the tent bounds and the finite energy argument. [MovingWindowCriterion.lean](../LegendreConjecture/MovingWindowCriterion.lean) uses the one-sided version, with the squared positive part of $1-2C/T$. It requires the explicit formula inequality, the row bound, and the abc input. It proves an effective implication from a verified prefix and a witness window exceeding the derived bound for every later index. The asymptotic estimates in this note and the missing existence of the witnesses are outside that formal theorem.
+## What Lean proves
+
+The proof of [uniform frequency mass](../LegendreConjecture/FrequencyMass.lean) uses an elementary [upper sieve](../LegendreConjecture/IntervalUpperSieve.lean). For sufficiently large integer $H$ and $H\le A$, $A+H\le H^6$, it gives
+$$
+\sum_{A<m\le A+H}\Lambda(m)\le100H.
+$$
+The sieve bounds integers all of whose prime factors exceed $\sqrt H$. Among the other prime powers there is at most one per prime base, since the interval spans a factor less than two. On the support of $\eta$, a bin of width $1/R$ fits in a block of length $H=\lceil9n/R\rceil$. For $1\le R\le\sqrt n$, the bin has weight at most $2000/R$.
+
+[Summing the shells](../LegendreConjecture/ShellEnergy.lean) gives the tent row bound $80000L/R$ and the exterior inverse-square sum bound $8000$. Both are uniform in the window location. The [fixed-window moment](../LegendreConjecture/UniformWindows.lean) is at most $10000\cdot2000^2$ for all sufficiently large anchors if the two-sided error in the normalized explicit formula is at most one. This last statement needs no separate mean-square assumption.
+
+Write $P(t)$ for the prime signal and $Z(t)=C(tT)/T$ for the zero signal. On a prime-free anchor the distance bound from abc lets us take $D=\lfloor n^{1/10}\rfloor$ for all sufficiently large $n$. Its interior cost vanishes. Combined with the row estimate this proves the following [prime-side statement](../LegendreConjecture/PrimeSignalEnergy.lean) in the [checked target](../scripts/upstreams/checked/Applications.lean). For every $\delta>0$ there exist $L_0,N$ such that for **every** prime-free anchor $n\ge N$, every $a\in\mathbb R$, every $L\ge L_0$ and every bump obeying the size and support restrictions,
+$$
+\int_a^{a+L} P(t)^2\,dt\le \delta L.
+$$
+
+The [one-sided comparison](../LegendreConjecture/DeficitTransfer.lean) uses $(v+w)_+^2\le2v_+^2+2w^2$. Applying the prime estimate with tolerance $\delta/2$ gives
+$$
+\int_a^{a+L}(1-2Z(t))_+^2\,dt
+\le 2\int_a^{a+L}(1-P(t)-2Z(t))_+^2\,dt+\delta L.
+$$
+The right-hand integral is the actual positive error squared. This inequality holds without a pointwise error hypothesis.
+
+[The resulting criterion](../LegendreConjecture/LongWindowCriterion.lean) requires a fixed $\delta>0$ for which the reverse strict inequality holds on a sufficiently long window at every sufficiently large anchor. More precisely, for every required minimum length, the starting anchor may depend on that length. Establishing this separation remains open. The comparison alone gives neither an explicit-formula error rate nor a lower bound for the left-hand side. The full two-sided quantitative rate in (1) is still a paper argument.

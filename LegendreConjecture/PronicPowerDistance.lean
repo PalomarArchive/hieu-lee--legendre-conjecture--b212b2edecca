@@ -26,10 +26,14 @@ namespace LegendreConjecture
     a.Coprime b → a.Coprime c → b.Coprime c → a + b = c →
     c ^ 8 ≤ K * (a * b * c).primeFactors.prod id ^ 9
 
-private theorem abc_max_pow_le {K A B R : ℕ} (habc : AbcNineEighths K)
+/-- Remove the gcd from a pair before applying an integer abc bound. -/
+theorem abc_max_pow_le {k K A B R : ℕ}
+    (habc : ∀ a b c : ℕ, 0 < a → 0 < b → 0 < c →
+      a.Coprime b → a.Coprime c → b.Coprime c → a + b = c →
+      c ^ k ≤ K * (a * b * c).primeFactors.prod id ^ (k + 1))
     (hA : 0 < A) (hB : 0 < B) (hne : A ≠ B) (hR : 0 < R)
     (hsupport : (A * B).primeFactors ⊆ R.primeFactors) :
-    (max A B) ^ 8 ≤ K * R ^ 9 * (Nat.dist A B) ^ 9 := by
+    (max A B) ^ k ≤ K * R ^ (k + 1) * (Nat.dist A B) ^ (k + 1) := by
   let a := min A B
   let b := max A B
   have ha : 0 < a := lt_min hA hB
@@ -69,15 +73,15 @@ private theorem abc_max_pow_le {K A B R : ℕ} (habc : AbcNineEighths K)
   have hrad : (u * d * v).primeFactors.prod id ≤ R * d :=
     Nat.le_of_dvd (Nat.mul_pos hR hd)
       ((Finset.prod_dvd_prod_of_subset _ _ id hsubset).trans (Nat.prod_primeFactors_dvd _))
-  change b ^ 8 ≤ _
+  change b ^ k ≤ _
   calc
-    b ^ 8 = v ^ 8 * g ^ 8 := by rw [hv, mul_pow]
-    _ ≤ (K * (R * d) ^ 9) * g ^ 8 :=
+    b ^ k = v ^ k * g ^ k := by rw [hv, mul_pow]
+    _ ≤ (K * (R * d) ^ (k + 1)) * g ^ k :=
       Nat.mul_le_mul_right _ ((habc u d v hu_pos hd hv_pos hud huv hdv hsum).trans
-        (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hrad 9)))
-    _ ≤ (K * (R * d) ^ 9) * g ^ 9 :=
-      Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hg (by decide))
-    _ = K * R ^ 9 * (Nat.dist A B) ^ 9 := by rw [hdist]; ring
+        (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hrad (k + 1))))
+    _ ≤ (K * (R * d) ^ (k + 1)) * g ^ (k + 1) :=
+      Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hg (Nat.le_succ k))
+    _ = K * R ^ (k + 1) * (Nat.dist A B) ^ (k + 1) := by rw [hdist]; ring
 
 private theorem odd_square_eq (n : ℕ) : (2 * n + 1) ^ 2 = 4 * (n * (n + 1)) + 1 := by
   ring
@@ -111,7 +115,7 @@ theorem odd_square_le_abc_prime_power_distance {K n p r : ℕ} (habc : AbcNineEi
     simpa only [← pow_mul] using Nat.pow_le_pow_left hp_cube 3
   have hbound : (x ^ 2) ^ 8 ≤ K * (2 * x * p) ^ 9 * D ^ 9 :=
     (Nat.pow_le_pow_left (le_max_left _ _) 8).trans
-      (abc_max_pow_le habc (pow_pos hx _) (Nat.mul_pos (by decide) hp_pow) hne
+      (abc_max_pow_le (k := 8) (K := K) habc (pow_pos hx _) (Nat.mul_pos (by decide) hp_pow) hne
         (Nat.mul_pos (Nat.mul_pos (by decide) hx) hp.pos) hsupport)
   change x ≤ K * 2 ^ 9 * D ^ 9
   apply (Nat.mul_le_mul_right_iff (pow_pos hx 15)).mp

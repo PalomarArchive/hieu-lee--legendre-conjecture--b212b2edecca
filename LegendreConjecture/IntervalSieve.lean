@@ -1,6 +1,7 @@
 module
 
 public import LegendreConjecture.Basic
+public import LegendreConjecture.IntervalMultiples
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 import Mathlib.Tactic.ByContra
 import Mathlib.Tactic.FieldSimp
@@ -33,16 +34,6 @@ private theorem coprime_indicator {P : ℕ} (hP : P ≠ 0) (m : ℕ) :
     ext d
     simp [Nat.mem_divisors, hP, Nat.gcd_ne_zero_right hP, Nat.dvd_gcd_iff, and_comm]
   rw [← sum_filter, hs, ← coe_zeta_mul_apply, coe_zeta_mul_moebius, ArithmeticFunction.one_apply]
-
-/-- The number of multiples of `d` in `(A, B]` is the difference of the two quotients. -/
-theorem multiples_in_interval {A B : ℕ} (h : A ≤ B) (d : ℕ) :
-    (#{m ∈ Ioc A B | d ∣ m} : ℤ) = (↑(B / d) : ℤ) - ↑(A / d) := by
-  have hs := Ioc_union_Ioc_eq_Ioc (Nat.zero_le A) h
-  have hdis := Ioc_disjoint_Ioc_of_le (a := 0) (d := B) (le_refl A)
-  have heq := congrArg (fun s : Finset ℕ ↦ (s.filter (d ∣ ·)).card) hs
-  have hd' := hdis.mono (filter_subset (d ∣ ·) _) (filter_subset (d ∣ ·) _)
-  simp only [filter_union, card_union_of_disjoint hd', Nat.Ioc_filter_dvd_card_eq_div] at heq
-  omega
 
 /-- Möbius inversion counts the integers in `(A, B]` coprime to any positive modulus `P`. -/
 theorem card_coprime_Ioc_eq_moebius_sum {A B P : ℕ} (hab : A ≤ B) (hP : P ≠ 0) :

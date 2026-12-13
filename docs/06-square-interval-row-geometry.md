@@ -49,13 +49,13 @@ The factor $Y$ adds a fourth distinct root without adding a prime at $P$. The co
 $$
  \tfrac74\log N\le\log R+C_0(1+3\log(K+1)).
 $$
-Multiplying by four and absorbing the constant into an integer $C$ gives $N^7\le(K+1)^C R^4$. This specialization is the hypothesis `MovingRadicalHypothesis C` in [MovingRadicalRows.lean](../LegendreConjecture/MovingRadicalRows.lean).
+Multiplying by four and absorbing the constant into an integer $C$ gives $N^7\le(K+1)^C R^4$. This specialization is [`MovingRadicalHypothesis C`](../LegendreConjecture/MovingRadical.lean). The [checked replay](16-checked-inputs.md) proves that such a $C$ exists by a [direct argument using four-term abc](17-moving-radical.md).
 
 Every prime in $R$ divides $\prod_i a_i x_i$, so $R^4\le S^6(N+K)^6$. Using $N+K\le N(K+1)$ and $K+1\le(S+4)^8$, Lean checks that four failures imply
 $$
  n\le N\le S^6(K+1)^{C+6}\le(S+4)^D,\qquad D=8(C+6)+6 .
 $$
-For example take $T=\lfloor n^{1/2+1/(4D)}\rfloor$. Eventually $T\le n/2$, so $S\le 2n^{1/(2D)}$ and $(S+4)^D\le 6^D\sqrt n<n$. Thus at most three overlaps fail in this wider strip. The deduction of this asymptotic range from the finite Lean inequality is on paper.
+The [checked strip proof](../scripts/upstreams/checked/RowStrip.lean) uses $\varepsilon=1/(4(D+1))$. For every sufficiently large $n$, all $T\le n^{1/2+\varepsilon}$ satisfy $T\le n/2$ and $S\le2n^{2\varepsilon}$. Then $(S+4)^D\le6^D n^{2\varepsilon D}<n$, so at most three overlaps fail. The proof gives no numerical value of $\varepsilon$.
 
 This controls the geometry of composites. Even a product of two distinct primes has radical equal to the entire product. A lower bound on the radical alone cannot distinguish such products from primes. The odd-row obstruction below also persists for the enlarged strip.
 

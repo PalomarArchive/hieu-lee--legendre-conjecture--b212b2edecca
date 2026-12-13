@@ -1,6 +1,6 @@
 # A one-sided zero-sum test for empty square intervals
 
-The argument below gives a sufficient condition for Legendre under RH. A uniform estimate for the exceptional heights remains open. The local Lean theorems state the analytic inputs explicitly.
+The argument below gives a sufficient condition for Legendre under RH. A uniform estimate for the exceptional heights remains open. The [uniform window estimates](11-moving-zero-windows.md#what-lean-proves) now supply the mean-square step given a two-sided explicit-formula error at most one. The sharp low-cutoff cost still needs a finer density estimate.
 
 ## Statement
 

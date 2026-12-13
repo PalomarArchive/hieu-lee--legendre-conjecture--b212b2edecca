@@ -19,9 +19,10 @@ noncomputable def squarePrimePowerBudget (n : ℕ) : ℝ :=
   let B := n ^ 2 + 2 * n
   ∑ r ∈ (Nat.log 2 B).primesLE.erase 2, Real.log B / r
 
-/-- The upper bound for the weight of proper prime powers is sublinear in the square index. -/
-theorem squarePrimePowerBudget_isLittleO :
-    squarePrimePowerBudget =o[atTop] fun n => (n : ℝ) := by
+/-- The upper bound for the weight of proper prime powers grows more slowly than any
+positive power of the square index. -/
+theorem squarePrimePowerBudget_isLittleO_rpow {c : ℝ} (hc : 0 < c) :
+    squarePrimePowerBudget =o[atTop] fun n => (n : ℝ) ^ c := by
   calc
     squarePrimePowerBudget =O[atTop] (fun n => Real.log (n : ℝ) ^ 2) := by
       apply IsBigO.of_bound (9 / Real.log 2)
@@ -69,11 +70,56 @@ theorem squarePrimePowerBudget_isLittleO :
           rw [div_mul_eq_mul_div, div_mul_eq_mul_div]
           apply div_le_div_of_nonneg_right _ htwo.le
           nlinarith [mul_le_mul hlog hlog hlogB (by positivity : 0 ≤ 3 * Real.log (n : ℝ))]
-    _ =o[atTop] (fun n => (n : ℝ)) := by
-      simpa only [Function.comp_def, Real.rpow_two, Real.rpow_one] using
-        (isLittleO_log_rpow_rpow_atTop 2 (show (0 : ℝ) < 1 by norm_num)).comp_tendsto
+    _ =o[atTop] (fun n => (n : ℝ) ^ c) := by
+      simpa only [Function.comp_def, Real.rpow_two] using
+        (isLittleO_log_rpow_rpow_atTop 2 hc).comp_tendsto
           (tendsto_natCast_atTop_atTop :
             Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop)
+
+/-- The upper bound for the weight of proper prime powers is sublinear in the square index. -/
+theorem squarePrimePowerBudget_isLittleO :
+    squarePrimePowerBudget =o[atTop] fun n => (n : ℝ) := by
+  simpa only [Real.rpow_one] using squarePrimePowerBudget_isLittleO_rpow zero_lt_one
+
+/-- The floor of the tenth root eventually satisfies both distance bounds. -/
+theorem eventually_distance_scale (K : ℕ) {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, ∃ D : ℕ, 0 < D ∧ K * 2 ^ 9 * 3 ^ 9 * D ^ 9 ≤ 2 * n ∧
+      |4 * squarePrimePowerBudget n / (D : ℝ)| ≤ δ := by
+  let M := K * 2 ^ 9 * 3 ^ 9
+  have hc : 0 < (1 / 10 : ℝ) := by norm_num
+  have hroot : Tendsto (fun n : ℕ => (n : ℝ) ^ (1 / 10 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop hc).comp tendsto_natCast_atTop_atTop
+  have hbudget := (squarePrimePowerBudget_isLittleO_rpow hc).def
+    (show 0 < δ / 8 by positivity)
+  filter_upwards [hroot.eventually (eventually_ge_atTop ((max 1 M : ℕ) : ℝ)), hbudget]
+    with n hlarge hb
+  let x := (n : ℝ) ^ (1 / 10 : ℝ)
+  let D := ⌊x⌋₊
+  have hx : 0 ≤ x := Real.rpow_nonneg (Nat.cast_nonneg _) _
+  have hD : max 1 M ≤ D := Nat.le_floor hlarge
+  have hD₁ : 1 ≤ D := (le_max_left 1 M).trans hD
+  have hDpos : 0 < D := zero_lt_one.trans_le hD₁
+  refine ⟨D, hDpos, ?_, ?_⟩
+  · have hpow : x ^ 10 = (n : ℝ) := by
+      dsimp [x]
+      rw [← Real.rpow_mul_natCast (Nat.cast_nonneg _)]
+      norm_num
+    have hDn : D ^ 10 ≤ n := by
+      exact_mod_cast (pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.floor_le hx) 10).trans_eq hpow
+    calc
+      M * D ^ 9 ≤ D * D ^ 9 :=
+        mul_le_mul_of_nonneg_right ((le_max_right 1 M).trans hD) (Nat.zero_le _)
+      _ = D ^ 10 := (pow_succ' D 9).symm
+      _ ≤ n := hDn
+      _ ≤ 2 * n := by omega
+  · have hDR : (0 : ℝ) < D := by exact_mod_cast hDpos
+    have hD₁R : (1 : ℝ) ≤ D := by exact_mod_cast hD₁
+    have hxD : x ≤ 2 * (D : ℝ) := (Nat.lt_floor_add_one x).le.trans (by linarith)
+    change ‖squarePrimePowerBudget n‖ ≤ δ / 8 * ‖x‖ at hb
+    rw [Real.norm_eq_abs, Real.norm_of_nonneg hx] at hb
+    rw [abs_div, abs_of_pos hDR, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4),
+      div_le_iff₀ hDR]
+    nlinarith only [hb, mul_le_mul_of_nonneg_left hxD hδ.le]
 
 /-- Any positive linear lower bound for the ψ increment in every sufficiently large square
 interval implies eventual Legendre. The right endpoint is the last integer before the next
@@ -97,3 +143,8 @@ end LegendreConjecture
     [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms LegendreConjecture.eventually_legendre_of_psi_increment_ge_linear
+
+/-- info: 'LegendreConjecture.eventually_distance_scale' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.eventually_distance_scale

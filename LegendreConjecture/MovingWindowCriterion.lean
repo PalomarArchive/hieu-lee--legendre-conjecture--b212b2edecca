@@ -37,6 +37,31 @@ def movingWindowCancellationBound (η : ℝ → ℝ) (n D : ℕ) (L M ε : ℝ) 
   2 * L * (ε + 4 * squarePrimePowerBudget n / D) ^ 2 +
     (2 / π ^ 2) * L * M * ∑ m ∈ exteriorPrimeTerms n, primeWeight η n m / logOffset n m ^ 2
 
+/-- Separate the interior kernel from the exterior sine polynomial. -/
+theorem primeSignal_split (η : ℝ → ℝ) (n : ℕ) (t : ℝ) :
+    primeSignal η n t =
+      (∑ m ∈ (primeTerms n).filter (fun m ↦ |logOffset n m| ≤ 1),
+        primeWeight η n m * kernel (logOffset n m) t) +
+      (∑ m ∈ exteriorPrimeTerms n,
+        primeWeight η n m * sin (t * logOffset n m) / logOffset n m) / π := by
+  let S := exteriorPrimeTerms n
+  let b := primeWeight η n
+  let u := logOffset n
+  unfold primeSignal
+  rw [← Finset.sum_filter_add_sum_filter_not (primeTerms n) (fun m ↦ |logOffset n m| ≤ 1)]
+  simp only [not_le, add_right_inj]
+  change (∑ m ∈ S, b m * kernel (u m) t) = (∑ m ∈ S, b m * sin (t * u m) / u m) / π
+  rw [Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro m hm
+  have hm' : 1 < |u m| := (Finset.mem_filter.mp hm).2
+  have hu : u m ≠ 0 := by
+    intro h
+    rw [h, abs_zero] at hm'
+    exact (not_lt_of_ge zero_le_one) hm'
+  rw [kernel_eq_sin_div hu]
+  ring
+
 /-- A prime-free interval bounds the squared positive part of the zero-signal deficit. -/
 theorem movingWindow_deficit_le_of_empty {K n D : ℕ} {η : ℝ → ℝ} {a L M ε : ℝ}
     (habc : AbcNineEighths K) (hn : 1 ≤ n) (hDpos : 0 < D)
@@ -55,30 +80,13 @@ theorem movingWindow_deficit_le_of_empty {K n D : ℕ} {η : ℝ → ℝ} {a L M
   let I (t : ℝ) := ∑ m ∈ (primeTerms n).filter (fun m ↦ |u m| ≤ 1), b m * kernel (u m) t
   let F (t : ℝ) := ∑ m ∈ S, b m * sin (t * u m) / u m
   let C := ε + 4 * squarePrimePowerBudget n / (D : ℝ)
-  have hsplit (t : ℝ) : primeSignal η n t = I t + F t / π := by
-    unfold primeSignal
-    rw [← Finset.sum_filter_add_sum_filter_not (primeTerms n) (fun m ↦ |u m| ≤ 1)]
-    change I t + (∑ m ∈ (primeTerms n).filter (fun m ↦ ¬ |u m| ≤ 1),
-      b m * kernel (u m) t) = I t + F t / π
-    simp only [not_le, add_right_inj]
-    change (∑ m ∈ S, b m * kernel (u m) t) = F t / π
-    dsimp only [F]
-    rw [Finset.sum_div]
-    apply Finset.sum_congr rfl
-    intro m hm
-    have hm' : 1 < |u m| := (Finset.mem_filter.mp hm).2
-    have hu : u m ≠ 0 := by
-      intro h
-      rw [h, abs_zero] at hm'
-      exact (not_lt_of_ge zero_le_one) hm'
-    rw [kernel_eq_sin_div hu]
-    ring
   have hI (t : ℝ) : |I t| ≤ 4 * squarePrimePowerBudget n / D :=
     abs_interior_prime_signal_le_of_abc habc hn hDpos hD hη hη' hempty t
   have hbound (t : ℝ) (ht : t ∈ Set.Icc a (a + L)) :
       (max 0 (1 - 2 * zeroSignalThrough n (a + L) t)) ^ 2 ≤ 2 * C ^ 2 + (2 / π ^ 2) * F t ^ 2 := by
     have h := hexplicit t ht
-    rw [hsplit] at h
+    rw [primeSignal_split] at h
+    change 1 - (I t + F t / π) - ε ≤ _ at h
     have hC : 0 ≤ C := add_nonneg hε ((abs_nonneg _).trans (hI t))
     have hmax : max 0 (1 - 2 * zeroSignalThrough n (a + L) t) ≤ C + |F t / π| := by
       apply max_le (add_nonneg hC (abs_nonneg _))

@@ -1,6 +1,7 @@
 module
 
 public import LegendreConjecture.RowGeometry
+public import LegendreConjecture.MovingRadical
 public import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic.ByContra
 import Mathlib.Tactic.Positivity
@@ -19,13 +20,6 @@ public section
 namespace LegendreConjecture.RowGeometry
 
 open scoped BigOperators
-
-/-- The moving binary forms input for `Y ∏ i, (X + d i * Y)` at `Y = 1` and
-`ε = 1/4`, with `C` measuring the loss in the shift bound. -/
-@[expose] def MovingRadicalHypothesis (C : ℕ) : Prop :=
-  ∀ (N K : ℕ) (d : Fin 3 → ℕ), 1 ≤ N → 3 ≤ K → Function.Injective d →
-    (∀ i, d i ≤ K) →
-    N ^ 7 ≤ (K + 1) ^ C * (∏ i, (N + d i)).primeFactors.prod id ^ 4
 
 /-- The radical of three positive square multiples has a fourth-power upper bound
 in terms of their common multiplier cap and their common value cap. -/
