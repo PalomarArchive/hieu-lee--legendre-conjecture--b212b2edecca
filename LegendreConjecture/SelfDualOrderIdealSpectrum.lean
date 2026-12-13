@@ -4,6 +4,7 @@ public import LegendreConjecture.TruncatedMobiusDuality
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.RingTheory.PowerSeries.Exp
 
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Combinatorics.Colex
@@ -11,7 +12,15 @@ import Mathlib.Combinatorics.KatonaCircle
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Combinatorics.SetFamily.LYM
 import Mathlib.NumberTheory.Bertrand
-import Mathlib.Tactic
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Choose
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # Self-dual order ideals and folded Möbius moments

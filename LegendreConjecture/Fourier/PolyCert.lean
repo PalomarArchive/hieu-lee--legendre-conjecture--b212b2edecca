@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Rat.Defs
 public import Mathlib.Data.Rat.Cast.Defs
 public import Mathlib.Data.Rat.Cast.Order
@@ -7,7 +8,11 @@ public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Add
-public import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # Certified Rational Polynomials & Zero-Subdivision Möbius/Shift Positivity

@@ -5,7 +5,16 @@ public import LegendreConjecture.FoldedDivisors
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.NumberTheory.Bertrand
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Convert
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Tauto
 
 /-!
 # Changing the cutoff in a logarithmic divisor sum

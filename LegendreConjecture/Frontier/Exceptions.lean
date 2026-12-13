@@ -2,7 +2,10 @@ module
 
 public import LegendreConjecture.GapPacking
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-! Transfer from dyadic long-gap mass to the number of skipped square intervals. -/
 

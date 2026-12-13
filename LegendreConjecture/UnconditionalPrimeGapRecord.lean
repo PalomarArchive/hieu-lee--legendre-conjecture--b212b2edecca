@@ -2,7 +2,12 @@ module
 
 public import LegendreConjecture.Frontier.Exceptions
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Choose
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Large-value algebra and the transfer from dyadic gap mass to Legendre runs

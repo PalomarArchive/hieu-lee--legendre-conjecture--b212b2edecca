@@ -4,7 +4,15 @@ public import LegendreConjecture.FermatSliceDependence
 public import LegendreConjecture.KummerBinomialAnatomy
 public import Mathlib.NumberTheory.SumTwoSquares
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Lift
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Zify
 
 /-! # Biquadratic fibers, real quadratic norm slices, and dilated square intervals -/
 

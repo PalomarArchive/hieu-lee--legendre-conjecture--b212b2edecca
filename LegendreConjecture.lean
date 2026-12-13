@@ -46,7 +46,7 @@ public import LegendreConjecture.SampledPrimeCount
 public import LegendreConjecture.SievedSampling
 public import LegendreConjecture.PrimeCountFromSamples
 public import LegendreConjecture.IsolatedFilter
-public import LegendreConjecture.PowerFilterCount
+public import LegendreConjecture.AbcSpecialization
 public import LegendreConjecture.TensorScale
 public import LegendreConjecture.ZetaPrimeTrap
 public import LegendreConjecture.ExponentPairs

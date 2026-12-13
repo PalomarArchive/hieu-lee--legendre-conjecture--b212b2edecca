@@ -7,7 +7,16 @@ public import Mathlib.NumberTheory.Chebyshev
 import LegendreConjecture.Frontier.FiniteChecks
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Tauto
+import Mathlib.Tactic.Zify
 
 /-!
 # Exact Kummer Carry-Split Anatomy of `B n = choose (n ^ 2 + 2 * n) (2 * n)`

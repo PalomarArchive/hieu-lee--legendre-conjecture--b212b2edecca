@@ -2,7 +2,17 @@ module
 
 public import LegendreConjecture.SieveHyperuniformity
 public import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Tauto
 
 /-!
 # Bilinear covariance of Legendre sieve discrepancies

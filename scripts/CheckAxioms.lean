@@ -1,6 +1,7 @@
 module
 
 import all LegendreConjecture
+import all LegendreConjecture.AbcSpecialization
 import all LegendreConjecture.Basic
 import all LegendreConjecture.BilinearSieveCovariance
 import all LegendreConjecture.BiquadraticRapidityTowers
@@ -48,6 +49,7 @@ import all LegendreConjecture.HurwitzLagReciprocity
 import all LegendreConjecture.HyperbolaForest
 import all LegendreConjecture.IntegerSampling
 import all LegendreConjecture.IntervalFourier
+import all LegendreConjecture.IntervalPowers
 import all LegendreConjecture.IntervalSieve
 import all LegendreConjecture.IsolatedFilter
 import all LegendreConjecture.KummerBinomialAnatomy
@@ -91,6 +93,7 @@ import all LegendreConjecture.UnconditionalPrimeGapRecord
 import all LegendreConjecture.VerticalWeight
 import all LegendreConjecture.WindowEnergy
 import all LegendreConjecture.WorldRecordFourier
+import all LegendreConjecture.ZetaHalfPlane
 import all LegendreConjecture.ZetaPrimeTrap
 import all LegendreConjecture.ZetaZeroWindow
 meta import Lean.Elab.Command

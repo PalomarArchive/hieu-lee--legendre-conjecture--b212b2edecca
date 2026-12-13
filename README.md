@@ -10,6 +10,8 @@ The Lean sources build without warnings and use no proof placeholders, native de
 
 The frontier map connects the Lean proofs to current work on short intervals, exceptional prime gaps, almost primes, and consecutive real powers. It also tracks the DeepMind, Sernau and OpenAI proof artifacts and identifies the external hypotheses in each local reduction. [Frontier map](docs/08-frontier.md)
 
+[Proof coverage](docs/16-checked-inputs.md) separates the checked consequences of abc and GRH from the analytic estimates and large finite certificates that remain external.
+
 ### One-sided cancellation research
 
 The [exact cosine filter](docs/10-exact-cosine-filter.md) removes every proper prime power without erasing a prime. Under the stated explicit formula, a strict inequality between two weighted integrals is equivalent to a prime in the interval. A matrix built from $4n-1$ exact samples recovers the prime count by rank. Proving that rank is always positive remains open. [ExactCosineCriterion.lean](LegendreConjecture/ExactCosineCriterion.lean) · [PrimeCountFromSamples.lean](LegendreConjecture/PrimeCountFromSamples.lean)
@@ -168,13 +170,21 @@ Each breakthrough below pairs a standalone, zero-warning, axiom-clean Lean 4 for
 
 ## Quickstart & Reproducible Verification
 
-### Build and Check All Lean 4 Proofs
+### Build and audit the Lean 4.36 library
 ```bash
 lake build
 ```
 The default build runs the theorem guards and the `CheckAxioms` target. It checks transitive dependencies of public and private project declarations against `propext`, `Classical.choice`, and `Quot.sound`. Lake reuses the successful audit when its inputs are unchanged. To rerun it directly after building, use `lake env lean scripts/CheckAxioms.lean`.
 
 For a local proof edit, build its module first, for example `lake build +LegendreConjecture.OneSidedZeros`. When adding a module, add its `import all` to [CheckAxioms.lean](scripts/CheckAxioms.lean) so the audit sees its private declarations. Run `lake build` for the integrated check.
+
+### Check the abc and GRH proofs on their original toolchain
+
+```bash
+bash scripts/verify_openai_inputs.sh
+```
+
+This separate Linux check replays the required proof terms on Lean 4.34.1 and applies them to the shared project sources. It runs independently of the default build. See [requirements, coverage and remaining assumptions](docs/16-checked-inputs.md).
 
 ### Run Reproducible Checks for Breakthroughs 01–22 (Python 3.9+ stdlib only)
 These twenty-two verification scripts are read-only and require only the Python standard library (no third-party packages):

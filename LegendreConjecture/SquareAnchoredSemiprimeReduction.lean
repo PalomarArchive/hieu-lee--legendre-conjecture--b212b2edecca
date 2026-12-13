@@ -10,7 +10,13 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Data.Nat.Factorization.Root
 import Mathlib.NumberTheory.DirichletCharacter.Bounds
 import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Square-anchored semiprime reduction and character energy

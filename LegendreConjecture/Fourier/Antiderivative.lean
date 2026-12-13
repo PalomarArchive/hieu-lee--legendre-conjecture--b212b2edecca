@@ -4,7 +4,10 @@ public import LegendreConjecture.Fourier.FourierSelfDuality
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Exact Symbolic Antiderivatives, `erf`, and Piecewise Gaussian Integral Bounds

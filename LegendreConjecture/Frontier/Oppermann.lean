@@ -1,7 +1,8 @@
 module
 
 public import LegendreConjecture.Frontier.PrimeGaps
-import Mathlib.Tactic
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
 
 /-! The two halves of each square interval give the finite-range input of Sorenson–Webster. -/
 

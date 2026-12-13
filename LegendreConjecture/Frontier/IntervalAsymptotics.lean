@@ -2,7 +2,8 @@ module
 
 public import LegendreConjecture.Frontier.RealPowers
 public import Mathlib.NumberTheory.LSeries.WeakPNT
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
 
 /-! From a short-interval prime number theorem for `ψ` to an actual prime witness. -/
 

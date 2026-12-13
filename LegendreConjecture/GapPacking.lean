@@ -3,7 +3,10 @@ module
 public import LegendreConjecture.Basic
 public import Mathlib.NumberTheory.Bertrand
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Choose
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Charging empty intervals between squares to disjoint parts of prime gaps

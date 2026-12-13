@@ -2,7 +2,8 @@ module
 
 public import LegendreConjecture.Frontier.PrimeGaps
 public import LegendreConjecture.BlockSieve
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Linarith
 
 /-! Almost-prime substitutes and the pointwise part of the logarithmic weighted sieve. -/
 

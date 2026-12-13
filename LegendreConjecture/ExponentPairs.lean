@@ -3,7 +3,11 @@ module
 public import Mathlib.Data.Rat.Defs
 public import Mathlib.Data.Nat.GCD.Basic
 public import Mathlib.Data.Int.GCD
-public import Mathlib.Tactic
+public import Mathlib.Data.Nat.ModEq
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Exact Rational Exponent-Pair & Linear-Sieve Margin Verification (`B_q ≤ 336/109` & `B ≤ 3`)
@@ -188,28 +192,11 @@ theorem modular_reciprocity_int (q d q_inv d_inv : ℕ)
     (hq : 0 < q) (hd : 0 < d) (hcop : Nat.Coprime q d)
     (hq_inv : q_inv * q ≡ 1 [MOD d]) (hd_inv : d_inv * d ≡ 1 [MOD q]) :
     ∃ k : ℤ, (q_inv : ℚ) / (d : ℚ) + (d_inv : ℚ) / (q : ℚ) - 1 / ((q : ℚ) * (d : ℚ)) = (k : ℚ) := by
-  have hdvdd : (d : ℤ) ∣ (q_inv : ℤ) * (q : ℤ) + (d_inv : ℤ) * (d : ℤ) - 1 := by
-    have h1 : (d : ℤ) ∣ (q_inv : ℤ) * (q : ℤ) - 1 := by
-      have hmod : ((q_inv * q : ℕ) : ℤ) ≡ (1 : ℤ) [ZMOD (d : ℤ)] := by exact_mod_cast hq_inv
-      exact Int.modEq_iff_dvd.mp hmod.symm
-    have h2 : (d : ℤ) ∣ (d_inv : ℤ) * (d : ℤ) := dvd_mul_left (d : ℤ) (d_inv : ℤ)
-    have h3 : (q_inv : ℤ) * (q : ℤ) + (d_inv : ℤ) * (d : ℤ) - 1 =
-        ((q_inv : ℤ) * (q : ℤ) - 1) + (d_inv : ℤ) * (d : ℤ) := by ring
-    rw [h3]
-    exact dvd_add h1 h2
-  have hdvdq : (q : ℤ) ∣ (q_inv : ℤ) * (q : ℤ) + (d_inv : ℤ) * (d : ℤ) - 1 := by
-    have h1 : (q : ℤ) ∣ (d_inv : ℤ) * (d : ℤ) - 1 := by
-      have hmod : ((d_inv * d : ℕ) : ℤ) ≡ (1 : ℤ) [ZMOD (q : ℤ)] := by exact_mod_cast hd_inv
-      exact Int.modEq_iff_dvd.mp hmod.symm
-    have h2 : (q : ℤ) ∣ (q_inv : ℤ) * (q : ℤ) := dvd_mul_left (q : ℤ) (q_inv : ℤ)
-    have h3 : (q_inv : ℤ) * (q : ℤ) + (d_inv : ℤ) * (d : ℤ) - 1 =
-        ((d_inv : ℤ) * (d : ℤ) - 1) + (q_inv : ℤ) * (q : ℤ) := by ring
-    rw [h3]
-    exact dvd_add h1 h2
-  have hcopZ : IsCoprime (q : ℤ) (d : ℤ) := Nat.isCoprime_iff_coprime.mpr hcop
-  have hdvd_qd : (q : ℤ) * (d : ℤ) ∣ (q_inv : ℤ) * (q : ℤ) + (d_inv : ℤ) * (d : ℤ) - 1 :=
-    hcopZ.mul_dvd hdvdq hdvdd
-  obtain ⟨k, hk⟩ := hdvd_qd
+  have hmod : q_inv * q + d_inv * d ≡ 1 [MOD q * d] :=
+    (Nat.modEq_and_modEq_iff_modEq_mul hcop).mp
+      ⟨Nat.mul_modulus_add_modEq_iff.mpr hd_inv, Nat.add_mul_modulus_modEq_iff.mpr hq_inv⟩
+  obtain ⟨k, hk⟩ := hmod.symm.dvd
+  push_cast at hk
   refine ⟨k, ?_⟩
   have hq_ne : (q : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hq)
   have hd_ne : (d : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hd)

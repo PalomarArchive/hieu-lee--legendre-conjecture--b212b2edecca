@@ -2,7 +2,9 @@ module
 
 public import LegendreConjecture.RowGeometry
 public import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Moving radical bounds for failed rows

@@ -1,9 +1,10 @@
 module
 
-public import LegendreConjecture.PrimePowerFilter
-import LegendreConjecture.PrimePowers
+public import LegendreConjecture.IntervalPowers
 public import Mathlib.RingTheory.Radical.NatInt
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-!
 # An abc bound for the number of prime-power filter factors

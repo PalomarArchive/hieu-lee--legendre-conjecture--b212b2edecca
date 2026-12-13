@@ -3,7 +3,16 @@ module
 public import LegendreConjecture.IntervalSieve
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 public import Mathlib.Analysis.Fourier.ZMod
-import Mathlib.Tactic
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # Exact Class-Number Variance, Lag-1 Covariance, and Class-I Hyperuniformity of the Legendre Sieve

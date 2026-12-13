@@ -10,7 +10,16 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Convert
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # A one-sided cutoff reduction for Legendre's conjecture
@@ -549,7 +558,10 @@ private theorem memLp_zeroSignal (n : ℕ) :
   let : IsFiniteMeasure (volume.restrict window) := ⟨by simp [window]⟩
   unfold zeroSignal zeroSignalThrough
   apply memLp_finsetSum
-  exact fun z _ ↦ (memLp_const _).indicator (measurable_cutoff n z).nullMeasurableSet
+  -- Mathlib 4.34 takes measurable sets here, while 4.36 takes null-measurable sets.
+  exact fun z _ ↦ (memLp_const _).indicator (by
+    solve_by_elim only [measurable_cutoff n z,
+      (measurable_cutoff n z).nullMeasurableSet (μ := volume.restrict window)])
 
 /-- The explicit formula, mean square, and total low-cutoff correction estimates
 at an individual anchor. -/

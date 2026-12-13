@@ -2,7 +2,14 @@ module
 
 public import LegendreConjecture.SieveHyperuniformity
 public import Mathlib.NumberTheory.BernoulliPolynomials
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Zify
 
 /-!
 # Hurwitz Class-Number Reciprocity, Universal All-Lag Invariance, and the

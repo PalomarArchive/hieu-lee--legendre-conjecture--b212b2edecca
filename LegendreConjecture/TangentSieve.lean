@@ -3,9 +3,15 @@ module
 public import LegendreConjecture.Basic
 import LegendreConjecture.IntervalSieve
 public import Mathlib.NumberTheory.DiophantineApproximation.Basic
-public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Prime factors on lines near the divisor hyperbola

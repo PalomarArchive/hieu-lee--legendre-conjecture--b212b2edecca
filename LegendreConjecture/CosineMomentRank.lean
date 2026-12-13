@@ -3,7 +3,9 @@ module
 public import LegendreConjecture.ExactCosineCriterion
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Vandermonde
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-! # Exact prime counts from cosine moments between consecutive squares -/
 

@@ -1,7 +1,12 @@
 module
 
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Ring
+import Mathlib.Data.Nat.Cast.Field
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-!
 # Complementary divisor weights in a square interval

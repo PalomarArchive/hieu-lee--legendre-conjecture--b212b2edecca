@@ -9,6 +9,15 @@ public import Mathlib.Combinatorics.Pigeonhole
 public import Mathlib.Data.Nat.Choose.Cast
 public import Mathlib.Data.Nat.Choose.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Data.Nat.Squarefree
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-! # Multiplicative relations on primitive Fermat slices -/
 

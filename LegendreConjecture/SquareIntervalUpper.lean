@@ -3,7 +3,15 @@ module
 public import LegendreConjecture.IntervalSieve
 public import LegendreConjecture.PrimeCounts
 import Mathlib.NumberTheory.Harmonic.Bounds
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Convert
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # A second-moment upper sieve for the prime count in a square interval

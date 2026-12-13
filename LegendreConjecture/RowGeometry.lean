@@ -2,7 +2,14 @@ module
 
 public import LegendreConjecture.HyperbolaForest
 public import Mathlib.NumberTheory.ArithmeticFunction.Liouville
-import Mathlib.Tactic
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Adjacent factor rows between squares

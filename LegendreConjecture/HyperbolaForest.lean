@@ -5,7 +5,14 @@ public import Mathlib.Data.Nat.Factors
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Data.Finsupp.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Zify
 
 /-!
 # Wave 6E: Hyperbola Caterpillar Forest, Acyclicity (Girth = ∞), & Infinite-Order Independence

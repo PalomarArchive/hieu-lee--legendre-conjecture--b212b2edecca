@@ -1,7 +1,7 @@
 module
 
 public import LegendreConjecture.Fourier.CertVerifier
-public import Mathlib.Tactic
+import Mathlib.Tactic.NormNum
 
 /-!
 # Certified RH & GRH Prime-Gap World-Record Fourier Theorems

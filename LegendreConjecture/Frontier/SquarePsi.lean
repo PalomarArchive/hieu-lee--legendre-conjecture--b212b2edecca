@@ -2,7 +2,8 @@ module
 
 public import LegendreConjecture.Frontier.PrimeGaps
 public import LegendreConjecture.PrimePowers
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-! A positive linear lower bound for the Chebyshev ψ increment implies eventual Legendre. -/
 

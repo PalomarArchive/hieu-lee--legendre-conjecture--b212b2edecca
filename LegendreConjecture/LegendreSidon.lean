@@ -1,12 +1,17 @@
 module
 
 public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Nat.Factors
 public import Mathlib.NumberTheory.Divisors
 public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Floor.Defs
 public import Mathlib.Algebra.Order.Floor.Ring
-public import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Zify
 
 /-!
 # Multiplicative Sidon / `C₄`-Freeness and Divisor-Hyperbola Identities on Legendre Intervals

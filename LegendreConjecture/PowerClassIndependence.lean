@@ -5,8 +5,12 @@ public import Mathlib.Data.Nat.Squarefree
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
 public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 
 /-! # Power classes and valuation obstructions in open Legendre intervals -/
 

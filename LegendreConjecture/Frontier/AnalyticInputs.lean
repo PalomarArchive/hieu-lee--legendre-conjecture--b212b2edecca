@@ -1,10 +1,14 @@
 module
 
 public import LegendreConjecture.Frontier.RealPowers
+public import LegendreConjecture.ZetaHalfPlane
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
-public import Mathlib.NumberTheory.LSeries.Nonvanishing
 public import Mathlib.NumberTheory.LSeries.WeakPNT
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Analytic and computational inputs to the frontier reductions
@@ -18,42 +22,6 @@ state each input they consume.
 namespace LegendreConjecture
 
 open Filter Set
-
-/-- Nonvanishing of Mathlib's zeta function to the right of a fixed line. -/
-def ZetaZeroFree (σ : ℝ) : Prop :=
-  ∀ s : ℂ, σ < s.re → riemannZeta s ≠ 0
-
-/-- The right-half-plane statement in the compact GRH proof by Sernau et al. -/
-def DirichletLNonvanishingRightOfHalf : Prop :=
-  ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ),
-    1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0
-
-theorem zetaZeroFree_of_riemannHypothesis (h : RiemannHypothesis) :
-    ZetaZeroFree (1 / 2) := by
-  intro s hs
-  by_cases hp : s = 1
-  · exact hp ▸ riemannZeta_one_ne_zero
-  · intro hz
-    have hnt : ¬ ∃ n : ℕ, s = -2 * (n + 1) := by
-      rintro ⟨n, rfl⟩
-      norm_num [Complex.mul_re, Complex.add_re, Complex.neg_re, Complex.natCast_re] at hs
-      nlinarith [Nat.cast_nonneg (α := ℝ) n]
-    exact hs.ne' (h s hz hnt hp)
-
-theorem zetaZeroFree_of_dirichletLNonvanishingRightOfHalf
-    (h : DirichletLNonvanishingRightOfHalf) : ZetaZeroFree (1 / 2) := by
-  intro s hs
-  by_cases hp : s = 1
-  · exact hp ▸ riemannZeta_one_ne_zero
-  · rw [← DirichletCharacter.LFunction_modOne_eq (χ := 1)]
-    exact h 1 1 s hs (Or.inr hp)
-
-/-- The zeta half-plane stated in OpenAI's Quasi-Riemann Hypothesis comparator challenge. -/
-def OpenAIQuasiRiemann : Prop := ZetaZeroFree (7 / 8)
-
-theorem openAIQuasiRiemann_of_riemannHypothesis (h : RiemannHypothesis) :
-    OpenAIQuasiRiemann :=
-  fun s hs ↦ zetaZeroFree_of_riemannHypothesis h s (by linarith)
 
 /-- Baker–Harman–Pintz, Theorem 1. -/
 def BakerHarmanPintz : Prop := BackwardShortIntervals (21 / 40)

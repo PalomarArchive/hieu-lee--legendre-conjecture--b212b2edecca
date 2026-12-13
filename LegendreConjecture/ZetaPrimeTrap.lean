@@ -7,7 +7,11 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Tactic
+import Mathlib.Tactic.Convert
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Wave 5A: Exact Two-Pole Poisson Kernel Trap & 28-Year `ζ'(s)` World-Record Cutoffs
@@ -67,9 +71,8 @@ private lemma four_sub_sq_pos {Δ : ℝ} (hΔ0 : 0 ≤ Δ) (hΔ : Δ < 2 / Real.
 lemma cStar_nonneg (Δ : ℝ) : 0 ≤ cStar Δ := by
   unfold cStar
   have hle : 4 - Real.pi ^ 2 * Δ ^ 2 ≤ 4 := by nlinarith [sq_nonneg (Real.pi * Δ)]
-  have hsq : Real.sqrt (4 - Real.pi ^ 2 * Δ ^ 2) ≤ 2 := by
-    calc Real.sqrt (4 - Real.pi ^ 2 * Δ ^ 2) ≤ Real.sqrt 4 := Real.sqrt_le_sqrt hle
-      _ = 2 := by norm_num
+  have hsq : Real.sqrt (4 - Real.pi ^ 2 * Δ ^ 2) ≤ 2 :=
+    Real.sqrt_le_iff.mpr ⟨by norm_num, hle.trans (by norm_num)⟩
   linarith
 
 lemma cStar_lt_two {Δ : ℝ} (hΔ0 : 0 ≤ Δ) (hΔ : Δ < 2 / Real.pi) : cStar Δ < 2 := by

@@ -3,7 +3,14 @@ module
 public import LegendreConjecture.HurwitzLagReciprocity
 public import LegendreConjecture.BilinearSieveCovariance
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # Farey Spectral Sieve Optimization, Smoothed Block Cumulants,

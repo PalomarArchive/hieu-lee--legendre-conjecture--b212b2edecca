@@ -38,8 +38,10 @@ theorem finite_positive_zeta_zeros (H : ℝ) :
   rintro z ⟨hzero, him, hH⟩
   have hre₀ : 0 < z.re := by
     by_contra! hre
-    obtain ⟨n, rfl⟩ := (riemannZeta_eq_zero_iff_of_re_nonpos hre).mp hzero
-    simp at him
+    have hneg : ∀ n : ℕ, z ≠ -n := by rintro n rfl; simp at him
+    have hone : z ≠ 1 := by rintro rfl; simp at him
+    apply riemannZeta_ne_zero_of_one_le_re (s := 1 - z) (by simpa using hre)
+    rw [riemannZeta_one_sub hneg hone, hzero, mul_zero]
   have hre₁ : z.re < 1 := lt_of_not_ge fun hre => riemannZeta_ne_zero_of_one_le_re hre hzero
   exact ⟨⟨⟨hre₀.le, hre₁.le⟩, ⟨him.le, hH⟩⟩, hzero⟩
 

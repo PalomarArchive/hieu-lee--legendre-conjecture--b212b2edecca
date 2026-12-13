@@ -3,6 +3,14 @@ module
 public import LegendreConjecture.HyperbolaForest
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.NumberTheory.SumTwoSquares
+import Mathlib.RingTheory.Int.Basic
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Tauto
+import Mathlib.Tactic.Zify
 
 /-! # Primitive Fermat slices and Gaussian annuli -/
 

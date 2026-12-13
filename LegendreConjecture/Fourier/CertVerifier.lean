@@ -1,7 +1,9 @@
 module
 
 public import LegendreConjecture.Fourier.TranscendentalBounds
-public import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # Certified Piecewise Integral Verifier & Extremal Fourier Functional `C⁺(A)`

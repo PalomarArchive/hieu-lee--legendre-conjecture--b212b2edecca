@@ -2,7 +2,11 @@ module
 
 public import LegendreConjecture.Frontier.AlmostPrimes
 public import LegendreConjecture.Frontier.Oppermann
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Primality
 
 /-!

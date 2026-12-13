@@ -5,7 +5,10 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.Fourier.FourierTransformDeriv
 public import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
-public import Mathlib.Tactic
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Exact Fourier Self-Duality of the Gaussian–Polynomial / Laguerre–Hermite Eigenbasis

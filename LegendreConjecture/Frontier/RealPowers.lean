@@ -3,7 +3,10 @@ module
 public import LegendreConjecture.Frontier.Oppermann
 public import Mathlib.Analysis.MeanInequalitiesPow
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-! Transfer from short intervals and finite Oppermann checks to consecutive real powers. -/
 

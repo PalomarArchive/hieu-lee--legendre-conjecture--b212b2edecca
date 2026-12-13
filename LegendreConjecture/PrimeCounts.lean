@@ -3,7 +3,11 @@ module
 public import LegendreConjecture.Basic
 public import Mathlib.NumberTheory.LSeries.WeakPNT
 import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Prime counts averaged over consecutive-square intervals

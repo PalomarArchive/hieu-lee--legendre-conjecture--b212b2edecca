@@ -1,7 +1,10 @@
 module
 
+public import LegendreConjecture.IntervalPowers
 public import LegendreConjecture.OneSidedZeros
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # A sinc filter for proper prime powers between consecutive squares
@@ -126,10 +129,6 @@ theorem sinc_logRatio_div_ne_zero {n p m : ℕ} (hn : 2 ≤ n)
   rw [logRatio_eq, logRatio_eq]
   exact sinc_log_div_log_ne_zero (centerNumerator_odd n)
     (hprime.odd_of_ne_two hp2.ne') hprime.pos hm hne
-
-/-- Proper prime powers strictly between n² and (n + 1)². -/
-def properPrimePowers (n : ℕ) : Finset ℕ :=
-  (Finset.Ioo (n ^ 2) ((n + 1) ^ 2)).filter (fun m ↦ ¬ m.Prime ∧ IsPrimePow m)
 
 /-- A squared sinc factor for each proper prime power in the open square interval. -/
 def notch (n m : ℕ) : ℝ :=

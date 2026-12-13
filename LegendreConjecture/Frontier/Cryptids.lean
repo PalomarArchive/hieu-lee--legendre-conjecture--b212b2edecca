@@ -3,7 +3,7 @@ module
 public import LegendreConjecture.Basic
 public import LegendreConjecture.Cryptids.Semantics.Legendre21
 public import LegendreConjecture.Cryptids.Semantics.Oppermann22
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
 
 /-! Connect DeepMind's formalized halting equivalences to the open square intervals. -/
 

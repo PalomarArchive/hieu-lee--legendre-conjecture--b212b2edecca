@@ -4,7 +4,13 @@ public import LegendreConjecture.Basic
 public import Mathlib.NumberTheory.Divisors
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 import Mathlib.Data.Nat.ModEq
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Zify
 
 /-!
 # Pronic Mirror Duality, Lorentzian Hyperbolic Layers, and Quadratic Jacobsthal Obstruction

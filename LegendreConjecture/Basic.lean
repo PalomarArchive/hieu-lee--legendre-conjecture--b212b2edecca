@@ -1,10 +1,13 @@
 module
 
+import all Init.Data.Nat.Lemmas
 public import Mathlib.Data.Nat.Prime.Factorial
 public import Mathlib.Data.Nat.Log
 public import Mathlib.NumberTheory.PrimeCounting
 public import Mathlib.NumberTheory.Primorial
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Contrapose
+import Mathlib.Tactic.Linarith
 
 /-!
 # Primes strictly between consecutive squares
@@ -130,19 +133,29 @@ theorem exists_log_lt_minFac {n : ℕ} (hn : 1 ≤ n) :
   exists_lt_minFac_of_primorial_le hn
     ((primorial_le_four_pow _).trans (Nat.pow_log_le_self 4 (by omega)))
 
-/-- Kernel-checked instances of Legendre's conjecture for the first 1,024 positive indices. -/
-theorem exists_prime_between_squares_of_le_1024 {n : ℕ} (hn : 1 ≤ n) (hN : n ≤ 1024) :
+set_option maxHeartbeats 0 in
+-- Kernel reduction checks one bounded search per interval, stopping at the first witness.
+set_option maxRecDepth 16384 in
+private theorem prime_offsets :
+    Nat.allLTTR 4096 (fun i _ ↦ Nat.anyLTTR 128 fun j _ ↦
+      let n := i + 1
+      let p := n ^ 2 + (j + 1)
+      decide (p < (n + 1) ^ 2) && (p.gcd n.factorial == 1)) = true := by
+  decide +kernel
+
+/-- Kernel-checked instances for the first 4096 positive indices. -/
+theorem exists_prime_between_squares_of_le_4096 {n : ℕ} (hn : 1 ≤ n) (hN : n ≤ 4096) :
     ∃ p ∈ Set.Ioo (n ^ 2) ((n + 1) ^ 2), Nat.Prime p := by
-  have cert : ∀ i : Fin 1024, ∃ j : Fin 128,
-      let m := i.val + 1
-      let p := m ^ 2 + (j.val + 1)
-      p < (m + 1) ^ 2 ∧ p.Coprime m.factorial := by decide +kernel
-  obtain ⟨j, hj⟩ := cert ⟨n - 1, by omega⟩
-  dsimp only at hj
-  rw [Nat.sub_add_cancel hn] at hj
-  have hp : n ^ 2 + (j.val + 1) ∈ Set.Ioo (n ^ 2) ((n + 1) ^ 2) :=
+  obtain ⟨j, _, hj⟩ := Nat.anyLTTR_eq_true.mp
+    (Nat.allLTTR_eq_true.mp prime_offsets (n - 1) (by omega))
+  simp only [Nat.sub_add_cancel hn, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hj
+  have hp : n ^ 2 + (j + 1) ∈ Set.Ioo (n ^ 2) ((n + 1) ^ 2) :=
     ⟨by omega, hj.1⟩
   exact ⟨_, hp, (prime_iff_coprime_factorial hn hp).2 hj.2⟩
+
+theorem exists_prime_between_squares_of_le_1024 {n : ℕ} (hn : 1 ≤ n) (hN : n ≤ 1024) :
+    ∃ p ∈ Set.Ioo (n ^ 2) ((n + 1) ^ 2), Nat.Prime p :=
+  exists_prime_between_squares_of_le_4096 hn (by omega)
 
 end LegendreConjecture
 

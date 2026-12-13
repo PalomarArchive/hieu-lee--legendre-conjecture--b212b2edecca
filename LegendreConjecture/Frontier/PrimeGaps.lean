@@ -3,7 +3,11 @@ module
 public import LegendreConjecture.GapPacking
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Order.Filter.AtTopBot.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Positivity
 
 /-! Gap bounds at the square-root scale give sufficient conditions for Legendre's conjecture. -/
 

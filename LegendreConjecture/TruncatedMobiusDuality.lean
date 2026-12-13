@@ -2,7 +2,15 @@ module
 
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import Mathlib.Data.Int.ModEq
-import Mathlib.Tactic
+import Mathlib.Data.Finset.Sort
+import Mathlib.NumberTheory.PrimeCounting
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Tauto
 
 /-!
 # Truncated Möbius Self-Duality on Legendre Intervals
@@ -1272,121 +1280,39 @@ theorem truncMobius_omega_five_squarefree {n m : ℕ} (hn : 1 ≤ n)
 
 /-! ### 3. Exact First Positive-Defect Thresholds & Balanced Central-Binomial Family -/
 
-private theorem prime_ge_of_gt {p k : ℕ} (hp : p.Prime) (hk : k < p) :
-    (k = 1 → 2 ≤ p) ∧ (k = 2 → 3 ≤ p) ∧ (k = 3 → 5 ≤ p) ∧
-    (k = 5 → 7 ≤ p) ∧ (k = 7 → 11 ≤ p) := by
-  refine ⟨fun _ ↦ hp.two_le, fun h ↦ by omega, fun h ↦ ?_, fun h ↦ ?_, fun h ↦ ?_⟩
-  · subst h
-    have hne4 : p ≠ 4 := fun h4 ↦ by subst h4; exact absurd hp (by decide)
-    omega
-  · subst h
-    have hne6 : p ≠ 6 := fun h6 ↦ by subst h6; exact absurd hp (by decide)
-    omega
-  · subst h
-    have hne8 : p ≠ 8 := fun h8 ↦ by subst h8; exact absurd hp (by decide)
-    have hne9 : p ≠ 9 := fun h9 ↦ by subst h9; exact absurd hp (by decide)
-    have hne10 : p ≠ 10 := fun h10 ↦ by subst h10; exact absurd hp (by decide)
-    omega
+/-- Replacing missing small primes by larger ones cannot decrease the product. -/
+private theorem primesLE_prod_le {S : Finset ℕ} (hS : ∀ p ∈ S, p.Prime)
+    (k : ℕ) (hk : 1 ≤ k) (hc : k.primesLE.card ≤ S.card) :
+    ∏ p ∈ k.primesLE, p ≤ ∏ p ∈ S, p := by
+  rw [← prod_inter_mul_prod_sdiff k.primesLE S (fun p ↦ p),
+      ← prod_inter_mul_prod_sdiff S k.primesLE (fun p ↦ p), inter_comm S]
+  apply Nat.mul_le_mul_left
+  calc
+    _ ≤ ∏ _ ∈ k.primesLE \ S, k :=
+      prod_le_prod fun p hp ↦ (Nat.mem_primesLE.mp (mem_sdiff.mp hp).1).1
+    _ ≤ ∏ _ ∈ S \ k.primesLE, k := by
+      rw [prod_const, prod_const]
+      exact Nat.pow_le_pow_right hk (card_sdiff_le_card_sdiff_iff.mpr hc)
+    _ ≤ _ := by
+      refine prod_le_prod fun p hp ↦ ?_
+      obtain ⟨hpS, hp'⟩ := mem_sdiff.mp hp
+      exact le_of_not_gt fun h ↦ hp' (Nat.mem_primesLE.mpr ⟨h.le, hS p hpS⟩)
 
-private theorem prod_eq_sort_prod (S : Finset ℕ) :
-    ∏ p ∈ S, p = (S.sort (· ≤ ·)).prod := by
-  let l := S.sort (· ≤ ·)
-  have hto : l.toFinset = S := by
-    ext x; simp [l]
-  have hprod := List.prod_toFinset id (S.sort_nodup (· ≤ ·))
-  simpa [hto, l] using hprod
-
-/-- Any `4` distinct primes have product at least `2 * 3 * 5 * 7 = 210`. -/
 private theorem prod_ge_210_of_card_ge_four {S : Finset ℕ}
-    (hS : ∀ p ∈ S, p.Prime) (hc : 4 ≤ S.card) :
-    210 ≤ ∏ p ∈ S, p := by
-  let l := S.sort (· ≤ ·)
-  have hl_len : 4 ≤ l.length := by simpa [l] using hc
-  have hl_nd : l.Nodup := S.sort_nodup (· ≤ ·)
-  have hl_sorted : l.Pairwise (· ≤ ·) := S.pairwise_sort (· ≤ ·)
-  have hl_lt : l.Pairwise (· < ·) := by
-    refine List.Pairwise.imp_of_mem ?_ (hl_sorted.and hl_nd)
-    intro a b _ _ ⟨hle, hne⟩; exact lt_of_le_of_ne hle hne
-  have hl_mem : ∀ x ∈ l, x.Prime := fun x hx ↦ hS x ((S.mem_sort (· ≤ ·)).mp hx)
-  rw [prod_eq_sort_prod]
-  change 210 ≤ l.prod
-  match hl : l with
-  | p₁ :: p₂ :: p₃ :: p₄ :: rest =>
-    have hp1 : p₁.Prime := hl_mem p₁ (by simp)
-    have hp3 : p₃.Prime := hl_mem p₃ (by simp)
-    have hp4 : p₄.Prime := hl_mem p₄ (by simp)
-    have h12 : p₁ < p₂ := (List.pairwise_cons.mp hl_lt).1 p₂ (by simp)
-    have h23 : p₂ < p₃ := (List.pairwise_cons.mp (List.pairwise_cons.mp hl_lt).2).1 p₃ (by simp)
-    have h34 : p₃ < p₄ :=
-      (List.pairwise_cons.mp
-        (List.pairwise_cons.mp (List.pairwise_cons.mp hl_lt).2).2).1 p₄ (by simp)
-    have g1 : 2 ≤ p₁ := hp1.two_le
-    have g2 : 3 ≤ p₂ := by omega
-    have g3 : 5 ≤ p₃ := (prime_ge_of_gt hp3 (by omega : 3 < p₃)).2.2.1 rfl
-    have g4 : 7 ≤ p₄ := (prime_ge_of_gt hp4 (by omega : 5 < p₄)).2.2.2.1 rfl
-    have hrest : 1 ≤ rest.prod := by
-      have hpos : ∀ x ∈ rest, 1 ≤ x := fun x hx ↦ (hl_mem x (by simp [hx])).one_le
-      exact List.one_le_prod hpos
-    simp only [List.prod_cons]
-    have h4r : 7 ≤ p₄ * rest.prod := by nlinarith [g4, hrest]
-    have h34r : 35 ≤ p₃ * (p₄ * rest.prod) := Nat.mul_le_mul g3 h4r
-    have h234r : 105 ≤ p₂ * (p₃ * (p₄ * rest.prod)) := Nat.mul_le_mul g2 h34r
-    exact Nat.mul_le_mul g1 h234r
-  | [] | [_] | [_, _] | [_, _, _] => simp at hl_len
+    (hS : ∀ p ∈ S, p.Prime) (hc : 4 ≤ S.card) : 210 ≤ ∏ p ∈ S, p :=
+  (show 210 ≤ ∏ p ∈ Nat.primesLE 7, p by decide).trans
+    (primesLE_prod_le hS 7 (by decide) (le_trans (by decide) hc))
 
-/-- Any `5` distinct primes have product at least `2 * 3 * 5 * 7 * 11 = 2310`. -/
 private theorem prod_ge_2310_of_card_ge_five {S : Finset ℕ}
-    (hS : ∀ p ∈ S, p.Prime) (hc : 5 ≤ S.card) :
-    2310 ≤ ∏ p ∈ S, p := by
-  let l := S.sort (· ≤ ·)
-  have hl_len : 5 ≤ l.length := by simpa [l] using hc
-  have hl_nd : l.Nodup := S.sort_nodup (· ≤ ·)
-  have hl_sorted : l.Pairwise (· ≤ ·) := S.pairwise_sort (· ≤ ·)
-  have hl_lt : l.Pairwise (· < ·) := by
-    refine List.Pairwise.imp_of_mem ?_ (hl_sorted.and hl_nd)
-    intro a b _ _ ⟨hle, hne⟩; exact lt_of_le_of_ne hle hne
-  have hl_mem : ∀ x ∈ l, x.Prime := fun x hx ↦ hS x ((S.mem_sort (· ≤ ·)).mp hx)
-  rw [prod_eq_sort_prod]
-  change 2310 ≤ l.prod
-  match hl : l with
-  | p₁ :: p₂ :: p₃ :: p₄ :: p₅ :: rest =>
-    have hp1 : p₁.Prime := hl_mem p₁ (by simp)
-    have hp3 : p₃.Prime := hl_mem p₃ (by simp)
-    have hp4 : p₄.Prime := hl_mem p₄ (by simp)
-    have hp5 : p₅.Prime := hl_mem p₅ (by simp)
-    have h12 : p₁ < p₂ := (List.pairwise_cons.mp hl_lt).1 p₂ (by simp)
-    have h23 : p₂ < p₃ := (List.pairwise_cons.mp (List.pairwise_cons.mp hl_lt).2).1 p₃ (by simp)
-    have h34 : p₃ < p₄ :=
-      (List.pairwise_cons.mp
-        (List.pairwise_cons.mp (List.pairwise_cons.mp hl_lt).2).2).1 p₄ (by simp)
-    have h45 : p₄ < p₅ :=
-      (List.pairwise_cons.mp (List.pairwise_cons.mp
-        (List.pairwise_cons.mp (List.pairwise_cons.mp hl_lt).2).2).2).1 p₅ (by simp)
-    have g1 : 2 ≤ p₁ := hp1.two_le
-    have g2 : 3 ≤ p₂ := by omega
-    have g3 : 5 ≤ p₃ := (prime_ge_of_gt hp3 (by omega : 3 < p₃)).2.2.1 rfl
-    have g4 : 7 ≤ p₄ := (prime_ge_of_gt hp4 (by omega : 5 < p₄)).2.2.2.1 rfl
-    have g5 : 11 ≤ p₅ := (prime_ge_of_gt hp5 (by omega : 7 < p₅)).2.2.2.2 rfl
-    have hrest : 1 ≤ rest.prod := by
-      have hpos : ∀ x ∈ rest, 1 ≤ x := fun x hx ↦ (hl_mem x (by simp [hx])).one_le
-      exact List.one_le_prod hpos
-    simp only [List.prod_cons]
-    have h5r : 11 ≤ p₅ * rest.prod := by nlinarith [g5, hrest]
-    have h45r : 77 ≤ p₄ * (p₅ * rest.prod) := Nat.mul_le_mul g4 h5r
-    have h345r : 385 ≤ p₃ * (p₄ * (p₅ * rest.prod)) := Nat.mul_le_mul g3 h45r
-    have h2345r : 1155 ≤ p₂ * (p₃ * (p₄ * (p₅ * rest.prod))) := Nat.mul_le_mul g2 h345r
-    exact Nat.mul_le_mul g1 h2345r
-  | [] | [_] | [_, _] | [_, _, _] | [_, _, _, _] => simp at hl_len
+    (hS : ∀ p ∈ S, p.Prime) (hc : 5 ≤ S.card) : 2310 ≤ ∏ p ∈ S, p :=
+  (show 2310 ≤ ∏ p ∈ Nat.primesLE 11, p by decide).trans
+    (primesLE_prod_le hS 11 (by decide) (le_trans (by decide) hc))
 
 private theorem exists_sorted_pair_of_card_two {S : Finset ℕ} (hc : S.card = 2) :
     ∃ p q : ℕ, p < q ∧ S = {p, q} := by
   let l := S.sort (· ≤ ·)
   have hl_len : l.length = 2 := by simpa [l] using hc
-  have hl_nd : l.Nodup := S.sort_nodup (· ≤ ·)
-  have hl_sorted : l.Pairwise (· ≤ ·) := S.pairwise_sort (· ≤ ·)
-  have hl_lt : l.Pairwise (· < ·) := by
-    refine List.Pairwise.imp_of_mem ?_ (hl_sorted.and hl_nd)
-    intro a b _ _ ⟨hle, hne⟩; exact lt_of_le_of_ne hle hne
+  have hl_lt : l.Pairwise (· < ·) := S.sortedLT_sort.pairwise
   match hl : l with
   | [p, q] =>
     have hpq : p < q := (List.pairwise_cons.mp hl_lt).1 q (by simp)
@@ -1401,11 +1327,7 @@ private theorem exists_sorted_triple_of_card_three {S : Finset ℕ} (hc : S.card
     ∃ p₁ p₂ p₃ : ℕ, p₁ < p₂ ∧ p₂ < p₃ ∧ S = {p₁, p₂, p₃} := by
   let l := S.sort (· ≤ ·)
   have hl_len : l.length = 3 := by simpa [l] using hc
-  have hl_nd : l.Nodup := S.sort_nodup (· ≤ ·)
-  have hl_sorted : l.Pairwise (· ≤ ·) := S.pairwise_sort (· ≤ ·)
-  have hl_lt : l.Pairwise (· < ·) := by
-    refine List.Pairwise.imp_of_mem ?_ (hl_sorted.and hl_nd)
-    intro a b _ _ ⟨hle, hne⟩; exact lt_of_le_of_ne hle hne
+  have hl_lt : l.Pairwise (· < ·) := S.sortedLT_sort.pairwise
   match hl : l with
   | [p₁, p₂, p₃] =>
     have h12 : p₁ < p₂ := (List.pairwise_cons.mp hl_lt).1 p₂ (by simp)
@@ -1527,7 +1449,9 @@ theorem first_positive_defect_all :
         have hp3 : p₃.Prime := Nat.prime_of_mem_primeFactors (by rw [hpf]; simp)
         have g1 : 2 ≤ p₁ := hp1.two_le
         have g2 : 3 ≤ p₂ := by omega
-        have g3 : 5 ≤ p₃ := (prime_ge_of_gt hp3 (by omega : 3 < p₃)).2.2.1 rfl
+        have g3 : 5 ≤ p₃ := by
+          have h4 : p₃ ≠ 4 := fun h ↦ (by decide : ¬Nat.Prime 4) (h ▸ hp3)
+          omega
         have hcl := truncMobius_omega_three_nonsquarefree hn1 hm hsf h12 h23 hpf
         have hne1 : truncMobius n m ≠ 1 := by
           intro h1'

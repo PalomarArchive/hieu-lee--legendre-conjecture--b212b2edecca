@@ -2,7 +2,9 @@ module
 
 public import LegendreConjecture.IntervalSieve
 public import Mathlib.Analysis.Fourier.ZMod
-import Mathlib.Tactic
+import Mathlib.Tactic.Convert
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # The Fourier expansion of the square-interval sieve
