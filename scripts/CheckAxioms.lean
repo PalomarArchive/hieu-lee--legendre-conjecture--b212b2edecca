@@ -1,21 +1,92 @@
-import LegendreConjecture
-import LegendreConjecture.Frontier.Cryptids
-import Lean.Util.CollectAxioms
+module
 
-/-! Check the transitive axiom dependencies of every project declaration imported by the library. -/
+import all LegendreConjecture
+import all LegendreConjecture.Basic
+import all LegendreConjecture.BilinearSieveCovariance
+import all LegendreConjecture.BiquadraticRapidityTowers
+import all LegendreConjecture.BlockSieve
+import all LegendreConjecture.CoprimalityTopology
+import all LegendreConjecture.Cryptids.Goldbach21
+import all LegendreConjecture.Cryptids.Legendre21
+import all LegendreConjecture.Cryptids.Machines
+import all LegendreConjecture.Cryptids.Oppermann22
+import all LegendreConjecture.Cryptids.Propositions
+import all LegendreConjecture.Cryptids.Semantics.Goldbach
+import all LegendreConjecture.Cryptids.Semantics.Legendre21
+import all LegendreConjecture.Cryptids.Semantics.Oppermann22
+import all LegendreConjecture.ExponentPairs
+import all LegendreConjecture.FareyKernelInversionSieve
+import all LegendreConjecture.FermatSliceDependence
+import all LegendreConjecture.FoldedDivisors
+import all LegendreConjecture.FoldedProfiles
+import all LegendreConjecture.Fourier.Antiderivative
+import all LegendreConjecture.Fourier.CertVerifier
+import all LegendreConjecture.Fourier.FourierSelfDuality
+import all LegendreConjecture.Fourier.PolyCert
+import all LegendreConjecture.Fourier.TranscendentalBounds
+import all LegendreConjecture.Frontier.AlmostPrimes
+import all LegendreConjecture.Frontier.AnalyticInputs
+import all LegendreConjecture.Frontier.Campbell
+import all LegendreConjecture.Frontier.Cryptids
+import all LegendreConjecture.Frontier.Exceptions
+import all LegendreConjecture.Frontier.FiniteChecks
+import all LegendreConjecture.Frontier.IntervalAsymptotics
+import all LegendreConjecture.Frontier.Oppermann
+import all LegendreConjecture.Frontier.PrimeGaps
+import all LegendreConjecture.Frontier.RealPowers
+import all LegendreConjecture.Frontier.SquarePsi
+import all LegendreConjecture.GapPacking
+import all LegendreConjecture.GaussianFermatGeometry
+import all LegendreConjecture.GcdSpectralHall
+import all LegendreConjecture.HurwitzLagReciprocity
+import all LegendreConjecture.HyperbolaForest
+import all LegendreConjecture.IntervalFourier
+import all LegendreConjecture.IntervalSieve
+import all LegendreConjecture.KummerBinomialAnatomy
+import all LegendreConjecture.LegendreSidon
+import all LegendreConjecture.MirrorLorentzianLayers
+import all LegendreConjecture.MovingRadicalRows
+import all LegendreConjecture.MultiplicativeSumRigidity
+import all LegendreConjecture.OneSidedKernel
+import all LegendreConjecture.OneSidedZeros
+import all LegendreConjecture.PositiveDampedPrimeCertificates
+import all LegendreConjecture.PowerClassIndependence
+import all LegendreConjecture.PrimeCounts
+import all LegendreConjecture.PrimeLockClassification
+import all LegendreConjecture.PrimePowers
+import all LegendreConjecture.QuadraticJacobsthalTheory
+import all LegendreConjecture.RowGeometry
+import all LegendreConjecture.SelfDualOrderIdealSpectrum
+import all LegendreConjecture.SharpRHPrimeFreeConstants
+import all LegendreConjecture.SieveHyperuniformity
+import all LegendreConjecture.SquareAnchoredSemiprimeReduction
+import all LegendreConjecture.SquareIntervalUpper
+import all LegendreConjecture.SquarefreeFold
+import all LegendreConjecture.SubSelbergShortIntervalConcentration
+import all LegendreConjecture.TangentSieve
+import all LegendreConjecture.TruncatedMobiusDuality
+import all LegendreConjecture.UnconditionalPrimeGapRecord
+import all LegendreConjecture.WorldRecordFourier
+import all LegendreConjecture.ZetaPrimeTrap
+import all LegendreConjecture.ZetaZeroWindow
+meta import Lean.Elab.Command
+meta import Lean.Util.CollectAxioms
+
+/-! Import private declarations of the project while keeping Mathlib imports public. -/
 
 open Lean in
 run_cmd do
   let env ← getEnv
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let mut checked : Nat := 0
-  for (name, _) in env.constants do
-    let some idx := env.getModuleIdxFor? name | continue
-    let mod := env.allImportedModuleNames[idx.toNat]!
-    unless (`LegendreConjecture).isPrefixOf mod do continue
-    let extra := (← collectAxioms name).filter fun ax ↦ !allowed.contains ax
-    unless extra.isEmpty do
-      throwError "{name} depends on unexpected axioms {extra}"
-    checked := checked + 1
+  for mod in env.header.modules, data in env.header.moduleData do
+    unless (`LegendreConjecture).isPrefixOf mod.module do continue
+    unless mod.importAll do
+      throwError "Missing 'import all {mod.module}' in scripts/CheckAxioms.lean"
+    for name in data.constNames do
+      let extra := (← collectAxioms name).filter fun ax ↦ !allowed.contains ax
+      unless extra.isEmpty do
+        throwError "{name} depends on unexpected axioms {extra}"
+      checked := checked + 1
   if checked == 0 then throwError "The library imported no project declarations"
   logInfo m!"Checked the axiom dependencies of {checked} project declarations."

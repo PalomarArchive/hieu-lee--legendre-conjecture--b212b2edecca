@@ -1,7 +1,7 @@
 name = "legendre-conjecture"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["LegendreConjecture"]
+defaultTargets = ["LegendreConjecture", "CheckAxioms"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -18,3 +18,7 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "LegendreConjecture"
 roots = ["LegendreConjecture", "LegendreConjecture.Frontier.Cryptids"]
+
+[[lean_lib]]
+name = "CheckAxioms"
+srcDir = "scripts"

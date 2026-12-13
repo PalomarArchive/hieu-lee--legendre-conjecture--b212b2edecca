@@ -15,6 +15,7 @@ public import LegendreConjecture.PrimePowers
 public import LegendreConjecture.LegendreSidon
 public import LegendreConjecture.HyperbolaForest
 public import LegendreConjecture.RowGeometry
+public import LegendreConjecture.MovingRadicalRows
 public import LegendreConjecture.SieveHyperuniformity
 public import LegendreConjecture.TruncatedMobiusDuality
 public import LegendreConjecture.MultiplicativeSumRigidity
@@ -37,6 +38,7 @@ public import LegendreConjecture.FareyKernelInversionSieve
 public import LegendreConjecture.SubSelbergShortIntervalConcentration
 public import LegendreConjecture.UnconditionalPrimeGapRecord
 public import LegendreConjecture.SharpRHPrimeFreeConstants
+public import LegendreConjecture.OneSidedZeros
 public import LegendreConjecture.ZetaPrimeTrap
 public import LegendreConjecture.ExponentPairs
 public import LegendreConjecture.Fourier.PolyCert

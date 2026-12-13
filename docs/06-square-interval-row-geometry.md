@@ -37,6 +37,28 @@ $$
 $$
 Take $T=\lfloor C\sqrt n\rfloor$, $C=(\log n)^\eta$. Eventually $T\le n/2$, so $S\le2C^2$. Since $K\le(S+4)^7$, the right side is $O(C^6(\log(2C))^5)$. For $\eta<1/6$ this is $o(\log n)$, whereas $N\ge n$. This contradiction rules out four failures. [Chan, Theorem 6 and its hypotheses](https://arxiv.org/pdf/1406.2230#page=2)
 
+## A wider strip from the moving binary forms theorem
+
+The [moving binary forms theorem in OpenAI's abc manuscript](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L166-L196) gives a power gain if used as an external input. The uniform dependence on the coefficients matters here because the shifts change with $n$. The authors [do not give effective constants for this theorem](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L355-L369).
+
+Write the three distinct square multiples above as $N+d_i=a_i x_i^2$ with $0\le d_i\le K$, $1\le a_i\le S$, and $K\ge3$. Take the squarefree form and rational point
+$$
+ F(X,Y)=Y\prod_{i=1}^3(X+d_iY),\qquad P=(N:1).
+$$
+The factor $Y$ adds a fourth distinct root without adding a prime at $P$. The coefficient of $X^3Y$ is one, so the form is primitive, and its coefficient height is at most $3\log(K+1)$ by summing the coefficients. The truncated count is $\log R$ for $R=\operatorname{rad}(\prod_i(N+d_i))$. Taking $r=4$, $d=1$ for the field degree, and $\eta=1/4$ gives
+$$
+ \tfrac74\log N\le\log R+C_0(1+3\log(K+1)).
+$$
+Multiplying by four and absorbing the constant into an integer $C$ gives $N^7\le(K+1)^C R^4$. This specialization is the hypothesis `MovingRadicalHypothesis C` in [MovingRadicalRows.lean](../LegendreConjecture/MovingRadicalRows.lean).
+
+Every prime in $R$ divides $\prod_i a_i x_i$, so $R^4\le S^6(N+K)^6$. Using $N+K\le N(K+1)$ and $K+1\le(S+4)^8$, Lean checks that four failures imply
+$$
+ n\le N\le S^6(K+1)^{C+6}\le(S+4)^D,\qquad D=8(C+6)+6 .
+$$
+For example take $T=\lfloor n^{1/2+1/(4D)}\rfloor$. Eventually $T\le n/2$, so $S\le 2n^{1/(2D)}$ and $(S+4)^D\le 6^D\sqrt n<n$. Thus at most three overlaps fail in this wider strip. The deduction of this asymptotic range from the finite Lean inequality is on paper.
+
+This controls the geometry of composites. Even a product of two distinct primes has radical equal to the entire product. A lower bound on the radical alone cannot distinguish such products from primes. The odd-row obstruction below also persists for the enlarged strip.
+
 ## The Pell examples and both Liouville signs
 
 Start with $t=8,v=12$ and iterate
