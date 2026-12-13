@@ -2,6 +2,7 @@ module
 
 import all LegendreConjecture
 import all LegendreConjecture.AbcSpecialization
+import all LegendreConjecture.AnalyticBarrier
 import all LegendreConjecture.AnchorEnergy
 import all LegendreConjecture.AverageCancellation
 import all LegendreConjecture.AverageEnergy
@@ -31,6 +32,7 @@ import all LegendreConjecture.CutoffGrid
 import all LegendreConjecture.CutoffMoment
 import all LegendreConjecture.CutoffNormalization
 import all LegendreConjecture.DeficitTransfer
+import all LegendreConjecture.DeletionBarrier
 import all LegendreConjecture.DensityTransfer
 import all LegendreConjecture.DiskLogDerivative
 import all LegendreConjecture.DyadicCancellation
@@ -149,6 +151,7 @@ import all LegendreConjecture.SelfDualOrderIdealSpectrum
 import all LegendreConjecture.SeparatedEnergy
 import all LegendreConjecture.SharpRHPrimeFreeConstants
 import all LegendreConjecture.ShellEnergy
+import all LegendreConjecture.ShortMoments
 import all LegendreConjecture.ShrinkingMargin
 import all LegendreConjecture.SieveHyperuniformity
 import all LegendreConjecture.SievedSampling
@@ -179,9 +182,11 @@ import all LegendreConjecture.UnconditionalPrimeGapRecord
 import all LegendreConjecture.UniformWindows
 import all LegendreConjecture.VerticalInversion
 import all LegendreConjecture.VerticalWeight
+import all LegendreConjecture.WeightDeletion
 import all LegendreConjecture.WindowEnergy
 import all LegendreConjecture.WorldRecordFourier
 import all LegendreConjecture.ZeroBands
+import all LegendreConjecture.ZeroMoments
 import all LegendreConjecture.ZeroSmoothing
 import all LegendreConjecture.ZeroTail
 import all LegendreConjecture.ZetaAbsolute

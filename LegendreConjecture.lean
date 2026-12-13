@@ -48,6 +48,11 @@ public import LegendreConjecture.PrimeResonance
 public import LegendreConjecture.SampledPrimeCount
 public import LegendreConjecture.SievedSampling
 public import LegendreConjecture.SamplingLeakage
+public import LegendreConjecture.WeightDeletion
+public import LegendreConjecture.ShortMoments
+public import LegendreConjecture.DeletionBarrier
+public import LegendreConjecture.AnalyticBarrier
+public import LegendreConjecture.ZeroMoments
 public import LegendreConjecture.SamplingSieveBound
 public import LegendreConjecture.PrimeCountFromSamples
 public import LegendreConjecture.IsolatedFilter
