@@ -35,7 +35,7 @@ theorem jensen_zeta_count {f g : ℂ → ℂ} {c : ℂ} {r R M : ℝ} (S : Finse
       (by simp [(hfInner c hc).analyticOrderAt_eq_zero.mpr hfc])
     have hza := analyticOn_riemannZeta z (by simpa using hz z hzS)
     have horder : analyticOrderAt f z = analyticOrderAt g z + analyticOrderAt riemannZeta z :=
-      (analyticOrderAt_congr (he z hzS)).trans (analyticOrderAt_fun_mul (hg z hzS) hza)
+      (analyticOrderAt_congr (he z hzS)).trans (analyticOrderAt_mul (hg z hzS) hza)
     have hnat : analyticOrderNatAt riemannZeta z ≤ analyticOrderNatAt f z := by
       apply ENat.toNat_le_toNat _ hfinite
       rw [horder]

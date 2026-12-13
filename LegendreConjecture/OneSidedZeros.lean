@@ -51,6 +51,11 @@ def exceptional (A : ℝ → ℝ) : Set ℝ := window ∩ {t | threshold * t < A
 def emptyInterval (n : ℕ) : Prop :=
   ¬ ∃ p ∈ Ioo (n ^ 2) ((n + 1) ^ 2), Nat.Prime p
 
+theorem emptyInterval.primes_eq_empty {n : ℕ} (he : emptyInterval n) :
+    primesBetweenSquares n = ∅ :=
+  Finset.eq_empty_of_forall_notMem fun p hp ↦
+    he ⟨p,(mem_primesBetweenSquares.mp hp).1,(mem_primesBetweenSquares.mp hp).2⟩
+
 private theorem weight_nonnegative (t : ℝ) : 0 ≤ weight t :=
   div_nonneg (sub_nonneg.mpr (cos_le_one t)) (by positivity)
 
@@ -245,25 +250,29 @@ theorem eventually_properPowerBound_small : ∀ᶠ n : ℕ in atTop, properPower
   rw [Real.norm_of_nonneg hp.le] at hb
   exact (div_le_iff₀ hp).2 ((le_abs_self _).trans hb)
 
-/-- On an empty interval, the full transform can only receive positive
-contributions from the weighted proper prime powers within the interval. -/
-theorem interior_sum_le_properPowerBound {η : ℝ → ℝ} {n : ℕ}
-    (hη : ∀ x, 0 ≤ η x) (hη' : ∀ x, η x ≤ 1) (hn : 1 ≤ n)
-    (hempty : emptyInterval n) :
-    interiorKernelSum η n ≤ properPowerBound n := by
+/-- The full kernel can gain at most the prime mass and the proper-power budget. -/
+theorem interior_sum_le_prime_mass {B : ℝ} {η : ℝ → ℝ} {n : ℕ}
+    (hη : ∀ x, 0 ≤ η x) (hη' : ∀ x, η x ≤ 1) (hn : 1 ≤ n) :
+    (∑ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n) with ¬ m.Prime,
+      ArithmeticFunction.vonMangoldt m) ≤ B →
+    interiorKernelSum η n ≤ B / n +
+      (∑ p ∈ primesBetweenSquares n, log p) / n := by
+  intro hB
   let S := (primeTerms n).filter (fun m ↦ |logOffset n m| ≤ 1)
   let I := (Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n)).filter (fun m ↦ ¬m.Prime)
   have hS (m : ℕ) (hm : m ∈ S) : m ∈ Ioo (n ^ 2) ((n + 1) ^ 2) := by
     obtain ⟨ht, hl⟩ := Finset.mem_filter.mp hm
     exact mem_square_interval_of_logOffset hn (Finset.mem_Icc.mp ht).1 hl
-  have hSI : S ⊆ I := by
+  have hSI : S ⊆ I ∪ primesBetweenSquares n := by
     intro m hm
+    by_cases h : m.Prime
+    · exact Finset.mem_union_right _ (mem_primesBetweenSquares.mpr ⟨hS m hm, h⟩)
     obtain ⟨ha, hb⟩ := hS m hm
-    have htop : m ≤ n ^ 2 + 2 * n := by
-      have h := Nat.le_of_lt_succ hb
-      nlinarith
-    exact Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨ha, htop⟩,
-      fun hp ↦ hempty ⟨m, hS m hm, hp⟩⟩
+    have htop : m ≤ n ^ 2 + 2 * n := by nlinarith
+    exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨ha, htop⟩,h⟩)
+  have hd : Disjoint I (primesBetweenSquares n) := by
+    exact Finset.disjoint_left.mpr fun _ hm hp ↦
+      (Finset.mem_filter.mp hm).2 (mem_primesBetweenSquares.mp hp).2
   have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hcoeff (m : ℕ) (hm : m ∈ S) :
       primeWeight η n m * fullKernel (logOffset n m) ≤
@@ -284,12 +293,23 @@ theorem interior_sum_le_properPowerBound {η : ℝ → ℝ} {n : ℕ}
   change (∑ m ∈ S, _) ≤ _
   calc
     _ ≤ ∑ m ∈ S, ArithmeticFunction.vonMangoldt m / n := Finset.sum_le_sum hcoeff
-    _ ≤ ∑ m ∈ I, ArithmeticFunction.vonMangoldt m / n :=
+    _ ≤ ∑ m ∈ I ∪ primesBetweenSquares n, ArithmeticFunction.vonMangoldt m / n :=
       Finset.sum_le_sum_of_subset_of_nonneg hSI (fun _ _ _ ↦ div_nonneg
         ArithmeticFunction.vonMangoldt_nonneg (Nat.cast_nonneg _))
     _ ≤ _ := by
-      rw [← Finset.sum_div]
-      exact div_le_div_of_nonneg_right (sum_vonMangoldt_nonprime_between_squares_le n) hn'.le
+      rw [Finset.sum_union hd, ← Finset.sum_div, ← Finset.sum_div]
+      refine add_le_add (div_le_div_of_nonneg_right hB hn'.le) ?_
+      exact le_of_eq (congrArg (fun x : ℝ ↦ x / n) (Finset.sum_congr rfl fun _ hp ↦
+        ArithmeticFunction.vonMangoldt_apply_prime (mem_primesBetweenSquares.mp hp).2))
+
+/-- On an empty interval, the full transform can only receive positive
+contributions from the weighted proper prime powers within the interval. -/
+theorem interior_sum_le_properPowerBound {η : ℝ → ℝ} {n : ℕ}
+    (hη : ∀ x, 0 ≤ η x) (hη' : ∀ x, η x ≤ 1) (hn : 1 ≤ n)
+    (hempty : emptyInterval n) :
+    interiorKernelSum η n ≤ properPowerBound n := by
+  simpa [hempty.primes_eq_empty, properPowerBound, squarePrimePowerBudget] using
+    interior_sum_le_prime_mass hη hη' hn (sum_vonMangoldt_nonprime_between_squares_le n)
 
 private theorem fullKernel_sum_le_interior (η : ℝ → ℝ) (n : ℕ) (hη : ∀ x, 0 ≤ η x) :
     (∑ m ∈ primeTerms n, primeWeight η n m * fullKernel (logOffset n m)) ≤

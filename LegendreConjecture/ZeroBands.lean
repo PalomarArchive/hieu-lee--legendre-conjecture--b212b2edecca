@@ -1,7 +1,7 @@
 module
 
 public import LegendreConjecture.ZetaUnitCount
-public import LegendreConjecture.ExactCosineCriterion
+public import LegendreConjecture.CutoffNormalization
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

@@ -1,12 +1,23 @@
 module
 
-public import LegendreConjecture.ExactCosineCriterion
+public import LegendreConjecture.OneSidedZeros
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-! The normalized cutoff signal and its raw cosine sum. -/
 
 public section
+
+namespace LegendreConjecture.ExactCosineCriterion
+
+open OneSidedZeros Real
+
+/-- The raw cosine sum of positive-imaginary zeta zeros through cutoff `V`. -/
+@[expose] noncomputable def C (n : ℕ) (V : ℝ) : ℝ :=
+  ∑ z ∈ (finite_positive_zeta_zeros V).toFinset,
+    (analyticOrderNatAt riemannZeta z : ℝ) * cos (z.im * log (squareCenter n))
+
+end LegendreConjecture.ExactCosineCriterion
 
 namespace LegendreConjecture.OneSidedZeros
 

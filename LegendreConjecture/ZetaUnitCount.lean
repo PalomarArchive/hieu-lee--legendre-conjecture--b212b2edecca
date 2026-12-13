@@ -108,13 +108,6 @@ private theorem alternatingZeta_bound {s : ℂ} (hs : -(1 / 2 : ℝ) ≤ s.re) :
   have hn := Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hb h
   exact add_le_add le_rfl ((norm_tsum_le_tsum_norm hn).trans (hn.tsum_le_tsum hb h))
 
-private theorem zeta_strip {s : ℂ} (hz : riemannZeta s = 0) (hi : 0 < s.im) :
-    0 < s.re ∧ s.re < 1 := by
-  refine ⟨?_, lt_of_not_ge fun h ↦ riemannZeta_ne_zero_of_one_le_re h hz⟩
-  by_contra! h
-  obtain ⟨n, rfl⟩ := (riemannZeta_eq_zero_iff_of_re_nonpos h).mp hz
-  simp at hi
-
 private theorem zeta_disk_bound (t : ℝ) (S : Finset ℂ)
     (hS : ∀ z ∈ S, riemannZeta z = 0 ∧ 0 < z.im ∧ |z.im - t| ≤ 1) :
     (∑ z ∈ S, (analyticOrderNatAt riemannZeta z : ℝ)) ≤

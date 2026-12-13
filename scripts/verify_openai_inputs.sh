@@ -52,7 +52,19 @@ for m in IntervalPowers PowerFilterCount PronicPowerDistance AbcSpecialization Z
     ZetaZeroWindow OneSidedZeros PronicSignal WindowEnergy MovingWindowCriterion \
     IntervalMultiples IntervalUpperSieve ShellEnergy CutoffMoment FrequencyMass UniformWindows \
     PrimeSignalEnergy DeficitTransfer LongWindowCriterion MovingRadical RadicalExponents \
-    SpacingGap SpacingRadical HyperbolaForest RowGeometry MovingRadicalRows; do
+    SpacingGap SpacingRadical HyperbolaForest RowGeometry MovingRadicalRows \
+    VerticalInversion LogTransform PrimeTransform CircleResidues ZetaPrincipalPart ZetaCircles \
+    TangentGeometry LogTransformDecay ExpandingIntegral TangentIntegral TangentLimit \
+    ZetaAbsolute ZetaGrowthTransfer ZetaDifference ZetaDifferenceSum ZetaCenterBound \
+    JensenZeros ZetaUnitCount ZetaStripGrowth GammaGrowth ZetaDiskMass RemoveZeros \
+    FactoredGrowth FactoredLogDerivative DiskLogDerivative TangentAvoidance ZetaCircleBound \
+    ResidueSummability GuinandWeil CutoffNormalization \
+    ZeroBands CosineEnergy LogAnchorSpacing SeparatedEnergy AnchorEnergy FullCutoff \
+    AverageEnergy CutoffGrid PeakPacking CosinePeakCount DyadicCancellation \
+    AverageCancellation SmoothedIndicator SpectralBox PoleError TrivialZeroError ZeroTail \
+    ZeroSmoothing SchwartzDensity ExplicitFormulaError PairedZero ExceptionalTransfer \
+    SquareTest TrivialResidues SquareTransformValues TrivialMultiplicity ReflectedZeros \
+    ZetaHalfValue SquareResidueSum SquareExplicitFormula ShrinkingMargin; do
   cp "$root/LegendreConjecture/$m.lean" "LegendreConjecture/$m.lean"
   lean -o "LegendreConjecture/$m.olean" "LegendreConjecture/$m.lean"
 done
@@ -106,7 +118,7 @@ for module in ABC GRH Higher; do
   echo "Checked $module"
 done
 for module in RationalHeight RationalSupport RationalFour ExceptionalDirections PolynomialResidue \
-    MovingBound RowStrip Applications; do
+    MovingBound RowStrip Applications CriticalAverages; do
   lean -o "$module.olean" "$module.lean"
   echo "Checked $module"
 done

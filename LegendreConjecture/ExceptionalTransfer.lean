@@ -1,5 +1,6 @@
 module
 
+public import LegendreConjecture.AverageCancellation
 public import LegendreConjecture.DyadicCancellation
 public import LegendreConjecture.PairedZero
 public import LegendreConjecture.FullCutoff
@@ -37,7 +38,7 @@ theorem smoothResidual_eq_zero {η : ℝ → ℝ} (hη : SmoothBump η) {n : ℕ
   rw [smoothResidual, ← (pairedZero_sum hη n ht.1).2]
   linarith only [hf t ht]
 
-private theorem sharpResidual_eq (η : ℝ → ℝ) (n : ℕ) {t : ℝ} (ht : t ≤ 2 * π) :
+theorem sharpResidual_eq (η : ℝ → ℝ) (n : ℕ) {t : ℝ} (ht : t ≤ 2 * π) :
     sharpResidual η n t = 1 - primeSignal η n t - 2 * zeroSignal n t := by
   rw [zeroSignal, zeroSignalThrough_eq_raw n ht]
   rfl
@@ -61,25 +62,8 @@ theorem eventually_fixed_estimates {η : ℝ → ℝ} (hη : SmoothBump η) :
     exact abs_le.mpr ⟨by linarith, by linarith⟩
   exact ⟨hsharp, hm η hη.toBumpBounds fun t ht ↦ (hsharp t ht).trans (by norm_num)⟩
 
-/-- The weight vanishes at zero. This permits a uniform error estimate
-without cutting away the low heights or estimating their prime mass. -/
-theorem eventually_cutoffAverage_lower {η : ℝ → ℝ} (hη : SmoothBump η)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n : ℕ in atTop, emptyInterval n →
-      (∀ t ∈ Set.Icc (0 : ℝ) (2 * π), weight t * smoothResidual η n t ≤ ε / 32) →
-      1 / 2 - ε < cutoffAverage n := by
-  filter_upwards [eventually_sharp_smooth_error hη (show 0 < ε / 32 by positivity),
-    squarePrimePowerBudget_isLittleO.def hε, eventually_ge_atTop (1 : ℕ)] with n herr hp hn
-  intro he hs
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hb : properPowerBound n ≤ ε := by
-    rw [Real.norm_of_nonneg hn0.le] at hp
-    exact (div_le_iff₀ hn0).mpr ((le_abs_self _).trans hp)
-  suffices hl : 1 - properPowerBound n - 2 * π * (ε / 16) ≤ 2 * cutoffAverage n by
-    linarith only [hb, hl, hε, mul_lt_mul_of_pos_right pi_lt_four hε]
-  apply cutoffAverage_lower hn hη.toBumpBounds he
-  intro t ht
-  have ht0 := ht.1
+theorem weight_bounds {t : ℝ} (ht0 : 0 ≤ t) :
+    0 ≤ weight t ∧ weight t ≤ 1 ∧ weight t ≤ 2 * t := by
   have hw := weight_nonnegative t
   have hw1 := (weight_le t).trans (div_le_self zero_le_one (by linarith [pi_gt_three]))
   have hwt : weight t ≤ 2 * t := by
@@ -89,41 +73,64 @@ theorem eventually_cutoffAverage_lower {η : ℝ → ℝ} (hη : SmoothBump η)
     unfold weight
     rw [div_le_iff₀ (by positivity)]
     nlinarith [pi_gt_three]
+  exact ⟨hw,hw1,hwt⟩
+
+/-- The weight vanishes at zero. This permits a uniform error estimate
+without cutting away the low heights or estimating their prime mass. -/
+theorem eventually_prime_mass {η : ℝ → ℝ} (hη : SmoothBump η)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop,
+      (∀ t ∈ Set.Icc (0 : ℝ) (2 * π), weight t * smoothResidual η n t ≤ ε / 32) →
+      1 - ε < 2 * cutoffAverage n + (∑ p ∈ primesBetweenSquares n, log p) / n := by
+  filter_upwards [eventually_sharp_smooth_error hη (show 0 < ε / 32 by positivity),
+    squarePrimePowerBudget_isLittleO.def (show 0 < ε / 4 by positivity),
+    eventually_ge_atTop (1 : ℕ)] with n herr hp hn
+  intro hs
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hb : properPowerBound n ≤ ε / 4 := by
+    rw [Real.norm_of_nonneg hn0.le] at hp
+    exact (div_le_iff₀ hn0).mpr ((le_abs_self _).trans hp)
+  suffices hl : 1 - properPowerBound n - 2 * π * (ε / 16) ≤
+      2 * cutoffAverage n + (∑ p ∈ primesBetweenSquares n, log p) / n by
+    linarith only [hb, hl, hε, mul_lt_mul_of_pos_right pi_lt_four hε]
+  apply cutoffAverage_prime_mass hn hη.toBumpBounds (sum_vonMangoldt_nonprime_between_squares_le n)
+  intro t ht
+  obtain ⟨hw,hw1,hwt⟩ := weight_bounds ht.1
   have h := herr t ht _ hw hw1 hwt
   have h' := (mul_le_mul_of_nonneg_left (le_abs_self _) hw).trans h
   rw [sharpResidual_eq η n ht.2, mul_sub] at h'
   linarith only [h', hs t ht]
 
-private theorem eventually_large_zero {η : ℝ → ℝ} (hη : SmoothBump η) :
+theorem eventually_cutoffAverage_lower {η : ℝ → ℝ} (hη : SmoothBump η)
+    {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, emptyInterval n →
-      (∀ t ∈ Set.Icc (0 : ℝ) (2 * π), weight t * smoothResidual η n t ≤ 1 / 128) →
-      ∃ t ∈ Set.Icc (0 : ℝ) (2 * π), 1 / 4 < zeroSignal n t := by
-  filter_upwards [eventually_cutoffAverage_lower hη (by norm_num : (0 : ℝ) < 1 / 4)]
-    with n h
+      (∀ t ∈ Set.Icc (0 : ℝ) (2 * π), weight t * smoothResidual η n t ≤ ε / 32) →
+      1 / 2 - ε < cutoffAverage n := by
+  filter_upwards [eventually_prime_mass hη hε] with n h
   intro he hs
-  by_contra hneg
-  have hu := cutoffAverage_le (n := n) (b := 1 / 4)
-    (fun t ht ↦ le_of_not_gt fun h ↦ hneg ⟨t, ht, h⟩)
-  linarith only [hu, h he (fun t ht ↦ (hs t ht).trans (by norm_num))]
+  have hm := h hs
+  rw [he.primes_eq_empty, sum_empty, zero_div, add_zero] at hm
+  linarith only [hm, hε]
 
 /-- The only empty square intervals compatible with a small smooth discrepancy
-belong to a set of at most O(log⁴ N) anchors per dyadic block. -/
+belong to a set of at most O(log² N) anchors per dyadic block. -/
 theorem sparse_empty_with_small_residual {η : ℝ → ℝ} (hη : SmoothBump η) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ N : ℕ in atTop, ∀ S ⊆ Ico N (2 * N),
       (∀ n ∈ S, emptyInterval n ∧
         ∀ t ∈ Set.Icc (0 : ℝ) (2 * π), weight t * smoothResidual η n t ≤ 1 / 128) →
-      (S.card : ℝ) ≤ K * (log N)^4 := by
-  obtain ⟨K,hK,h⟩ := dyadic_cancellation (by norm_num : 0 < (1 / 4 : ℝ)) (by norm_num)
-  obtain ⟨N₀,hN₀⟩ := eventually_atTop.mp (eventually_large_zero hη)
+      (S.card : ℝ) ≤ K * (log N)^2 := by
+  have hd := show (0 : ℝ) < 1 / 4 by norm_num
+  obtain ⟨K,hK,h⟩ := average_exception_count hd
+  obtain ⟨N₀,hN₀⟩ := eventually_atTop.mp (eventually_cutoffAverage_lower hη hd)
   refine ⟨K,hK,?_⟩
-  filter_upwards [h, eventually_ge_atTop N₀, eventually_ge_atTop (1 : ℕ)] with N hh hn hn'
+  filter_upwards [h, eventually_ge_atTop N₀] with N hh hn
   intro S hS hsmall
   apply hh S hS
   intro n hnS
   obtain ⟨he,hs⟩ := hsmall n hnS
-  obtain ⟨t,ht,hz⟩ := hN₀ n (hn.trans (mem_Ico.mp (hS hnS)).1) he hs
-  exact ⟨t * height n,
-    raw_large_of_cutoff hn' (hS hnS) ht (by norm_num) (hz.trans_le (le_abs_self _))⟩
+  have hlow := hN₀ n (hn.trans (mem_Ico.mp (hS hnS)).1) he
+    (fun t ht ↦ (hs t ht).trans (by norm_num))
+  exact le_trans (by linarith only [hlow] : 1 / 4 ≤ cutoffAverage n) (le_abs_self _)
 
 open scoped Classical in
 /-- With the local explicit formula, the exceptional count applies directly
@@ -131,7 +138,7 @@ to prime-free square intervals. -/
 theorem empty_count_of_local_formula {η : ℝ → ℝ} (hη : SmoothBump η)
     (hf : ∀ᶠ n : ℕ in atTop, LocalExplicitFormula η n) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ N : ℕ in atTop,
-      (((Ico N (2 * N)).filter emptyInterval).card : ℝ) ≤ K * (log N)^4 := by
+      (((Ico N (2 * N)).filter emptyInterval).card : ℝ) ≤ K * (log N)^2 := by
   obtain ⟨K,hK,h⟩ := sparse_empty_with_small_residual hη
   obtain ⟨N₀,hN₀⟩ := eventually_atTop.mp hf
   refine ⟨K,hK,?_⟩

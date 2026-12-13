@@ -103,17 +103,13 @@ theorem sharp_smooth_error {η : ℝ → ℝ} (h : SmoothBump η) :
         ((abs_add_le _ _).trans (add_le_add he hZ))
     _ = _ := by dsimp only [L,V]; ring
 
-/-- Fixed-window form of the full error estimate. The smooth residual need
-not vanish to obtain this bound on the difference of residuals. -/
-theorem eventually_sharp_smooth_error {η : ℝ → ℝ} (h : SmoothBump η) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n : ℕ in atTop, ∀ t ∈ Set.Icc (0 : ℝ) (2 * π),
+/-- One constant controls the entire fixed window, including its lower endpoint. -/
+theorem window_sharp_smooth_error {η : ℝ → ℝ} (h : SmoothBump η) :
+    ∃ K : ℝ, 0 < K ∧ ∀ n : ℕ, 4 ≤ n → ∀ t ∈ Set.Icc (0 : ℝ) (2 * π),
       ∀ w : ℝ, 0 ≤ w → w ≤ 1 → w ≤ 2 * t →
-      w * |sharpResidual η n t - smoothResidual η n t| ≤ ε := by
+      w * |sharpResidual η n t - smoothResidual η n t| ≤ K * log n / n := by
   obtain ⟨K,hK,hk⟩ := sharp_smooth_error h
-  have hlog := (isLittleO_log_rpow_atTop (show 0 < (1 : ℝ) by norm_num)).comp_tendsto
-    (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ ↦ (n : ℝ)) atTop atTop)
-  filter_upwards [eventually_ge_atTop (4 : ℕ),
-    hlog.def (show 0 < ε / (4 * K + 16) by positivity)] with n hn hl
+  refine ⟨4 * K + 16, by positivity, fun n hn ↦ ?_⟩
   intro t ht w hw hw1 hwt
   obtain ⟨ht0,ht1⟩ := ht
   have hn4 : 4 ≤ (n : ℝ) := by exact_mod_cast hn
@@ -137,11 +133,26 @@ theorem eventually_sharp_smooth_error {η : ℝ → ℝ} (h : SmoothBump η) {ε
           (hn0.le.trans hT)).trans (div_le_div_of_nonneg_left (by positivity) hn0 hT)
       · exact (div_le_div_of_nonneg_right (by linarith : 2 * t ≤ 16 * log n)
           (sq_nonneg _)).trans (div_le_div_of_nonneg_left (by positivity) hn0 (by nlinarith))
-    _ ≤ ε := by
-      simp only [Function.comp_apply, rpow_one, norm_eq_abs, abs_of_nonneg (log_natCast_nonneg _),
-        abs_of_nonneg (Nat.cast_nonneg (α := ℝ) n)] at hl
-      field_simp at hl ⊢
-      linarith
+    _ = _ := by ring
+
+/-- Fixed-window form of the full error estimate. The smooth residual need
+not vanish to obtain this bound on the difference of residuals. -/
+theorem eventually_sharp_smooth_error {η : ℝ → ℝ} (h : SmoothBump η) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, ∀ t ∈ Set.Icc (0 : ℝ) (2 * π),
+      ∀ w : ℝ, 0 ≤ w → w ≤ 1 → w ≤ 2 * t →
+      w * |sharpResidual η n t - smoothResidual η n t| ≤ ε := by
+  obtain ⟨K,hK,hk⟩ := window_sharp_smooth_error h
+  have hlog := (isLittleO_log_rpow_atTop (show 0 < (1 : ℝ) by norm_num)).comp_tendsto
+    (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ ↦ (n : ℝ)) atTop atTop)
+  filter_upwards [eventually_ge_atTop (4 : ℕ),
+    hlog.def (show 0 < ε / K by positivity)] with n hn hl
+  intro t ht w hw hw1 hwt
+  apply (hk n hn t ht w hw hw1 hwt).trans
+  have hn0 : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+  simp only [Function.comp_apply, rpow_one, norm_eq_abs, abs_of_nonneg (log_natCast_nonneg _),
+    abs_of_nonneg (Nat.cast_nonneg (α := ℝ) n)] at hl
+  field_simp at hl ⊢
+  linarith
 
 end LegendreConjecture.OneSidedZeros
 

@@ -52,17 +52,42 @@ $$
 $$
 At the top endpoint the coefficient vanishes. On an empty interval, the sign of the integrated prime kernel leaves at most the proper-power budget $b_n=o(1)$. If $w(t)R_n(t)\le e$ throughout the window, then $2Q_n\ge1-b_n-2\pi e$.
 
-[ExceptionalTransfer.lean](../LegendreConjecture/ExceptionalTransfer.lean) gives the consequences.
+## A sharper count for the signed average
 
-* If the local explicit formula holds eventually, then $D_n=0$ there and at most $O(\log^4 N)$ square intervals per block can be empty. Even $w(t)D_n(t)\le1/128$ suffices for that count.
-* For any fixed $\varepsilon>0$, the two eventual bounds $w(t)D_n(t)\le\varepsilon/32$ throughout the window and $Q_n\le1/2-\varepsilon$ imply eventual Legendre. This argument needs neither the aggregate low-cutoff estimate nor a mean-square hypothesis.
+One can avoid the loss from taking a maximum over the height grid. [AverageCancellation.lean](../LegendreConjecture/AverageCancellation.lean) proves **unconditionally**
+$$
+ \sum_{N\le n<2N}Q_n^2=O(\log^2 N).
+$$
+Thus at most $O_\delta(\log^2 N)$ of these averages have magnitude at least any fixed $\delta>0$. This improvement applies to the signed integral. The simultaneous bound over every individual cutoff above still has exponent four.
 
-The smooth Guinand–Weil identity with critical-line phases is a premise in the first implication. The error estimate controls the difference of discrepancies and gives no bound on $D_n$ by itself. The exceptional count allows an isolated failure in every block, so the second implication still needs control of $Q_n$ at the exceptional anchors. A proof for every positive index would also require matching the start of the tail with a verified finite range.
+For a common height $V$, write $G(y)=\sum_{0<\Im\rho\le V}m_\rho\cos(y\Im\rho)$ and $y_n=\log x_n$. A [sampling estimate](../LegendreConjecture/SeparatedEnergy.lean) with $r=1/(4N)$ gives
+$$
+ r\sum_n G(y_n)^2 \le 2\int_J G^2+r^2\int_J (G')^2,
+ \qquad J=[y_N,y_N+4].
+$$
+To see this, integrate the derivative of $rG^2$ from $y_n$ to each point of the next interval of length $r$, bound $2r|GG'|$ by $G^2+r^2(G')^2$, and average. These sample intervals are disjoint. The same [trigonometric energy estimate](../LegendreConjecture/CosineEnergy.lean) applies to $G$ and $G'$. Differentiating costs at most $(32N)^2$ in energy, which is absorbed by $r^2$. Hence [the discrete sum](../LegendreConjecture/AnchorEnergy.lean) of $C_n(V)^2$ is at most $1400000 N^2 B^2$ for each $0\le V\le32N$.
+
+Finally, [the weight has mass one and is bounded by one](../LegendreConjecture/AverageEnergy.lean), so
+$$
+ N^3 Q_n^2\le\int_0^{32N} C_n(V)^2\,dV .
+$$
+Summing first over anchors and then integrating over $V$ gives the stated bound, with constant $44800000$ multiplying $B^2$.
+
+## What this yields for primes
+
+The [positive-axis explicit formula](19-positive-axis-formula.md) supplies the smooth identity under RH. [ExceptionalTransfer.lean](../LegendreConjecture/ExceptionalTransfer.lean) also handles errors. The one-sided bound $w(t)D_n(t)\le1/128$ for all large $n$ suffices for at most $O(\log^2 N)$ empty intervals per block.
+
+Keeping the prime terms in the proof yields a stronger statement. Let $P(n)$ count the primes strictly between the squares. For every fixed $\varepsilon>0$, under RH, all sufficiently large $n$ satisfy
+$$
+ 2P(n)\log(n+1) > (1-\varepsilon-2Q_n)n.
+$$
+[SquareExplicitFormula.lean](../LegendreConjecture/SquareExplicitFormula.lean) therefore bounds the number of anchors with $2P(n)\log(n+1)\le(1-\delta)n$ by $O_\delta(\log^2 N)$ for every fixed $\delta>0$. Take $\varepsilon=\delta/2$. Such an anchor has $Q_n>\delta/4$.
+
+If $Q_n\le1/2-\varepsilon$ at **every** sufficiently large index, the same inequality gives a positive multiple of $n/\log(n+1)$ primes in each interval. The [shrinking-margin result](19-positive-axis-formula.md#a-shrinking-margin) gives a weaker sufficient condition. A total energy of order $\log^2 N$ can accommodate a value of $1/2$ even in every dyadic block. An effective threshold and a matching finite prefix would also be needed to conclude Legendre for every index.
 
 Run the focused checks from the project root with
 
 ```sh
-lake --wfail build +LegendreConjecture.ExceptionalTransfer \
-  +LegendreConjecture.SamplingLeakage +LegendreConjecture.SamplingSieveBound \
-  +LegendreConjecture.LongWindowCriterion
+lake --wfail build +LegendreConjecture.ShrinkingMargin \
+  +LegendreConjecture.LongWindowCriterion +LegendreConjecture.PrimeCountFromSamples
 ```

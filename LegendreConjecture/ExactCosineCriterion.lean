@@ -1,5 +1,6 @@
 module
 
+public import LegendreConjecture.CutoffNormalization
 public import LegendreConjecture.PrimePowerFilter
 public import LegendreConjecture.VerticalWeight
 
@@ -41,11 +42,6 @@ def boxWidths (n : ℕ) : List ℝ :=
 /-- The base cosine kernel convolved with all the normalized boxes. -/
 def K (n : ℕ) : ℝ → ℝ :=
   uniformBoxConvolutions (boxWidths n) baseVerticalKernel
-
-/-- The raw cosine sum of positive-imaginary zeta zeros through cutoff `V`. -/
-def C (n : ℕ) (V : ℝ) : ℝ :=
-  ∑ z ∈ (finite_positive_zeta_zeros V).toFinset,
-    (analyticOrderNatAt riemannZeta z : ℝ) * cos (z.im * log (squareCenter n))
 
 /-- The one-sided zero integral with the difference of translates of `K`. -/
 def Z (n : ℕ) : ℝ :=

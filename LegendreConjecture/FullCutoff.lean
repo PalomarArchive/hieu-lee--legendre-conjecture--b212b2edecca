@@ -67,13 +67,15 @@ private theorem weight_mass : (∫ t in (0 : ℝ)..2 * π, weight t) = 1 := by
   rw [integral_weight]
   simp [sin_two_pi, pi_ne_zero]
 
-/-- An empty interval forces the weighted average up to one half, subject to
-the proper-power budget and the weighted discrepancy of the sharp formula. -/
-theorem cutoffAverage_lower {η : ℝ → ℝ} {n : ℕ} {ε : ℝ} (hn : 1 ≤ n)
-    (hη : BumpBounds η) (he : emptyInterval n)
+/-- The spectral deficit gives a quantitative lower bound for prime mass. -/
+theorem cutoffAverage_prime_mass {B : ℝ} {η : ℝ → ℝ} {n : ℕ} {ε : ℝ} (hn : 1 ≤ n)
+    (hη : BumpBounds η)
+    (hb : (∑ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n) with ¬ m.Prime,
+      ArithmeticFunction.vonMangoldt m) ≤ B)
     (herr : ∀ t ∈ Set.Icc (0 : ℝ) (2 * π),
       weight t * (1 - primeSignal η n t - 2 * zeroSignal n t) ≤ ε) :
-    1 - properPowerBound n - 2 * π * ε ≤ 2 * cutoffAverage n := by
+    1 - B / n - 2 * π * ε ≤ 2 * cutoffAverage n +
+      (∑ p ∈ primesBetweenSquares n, log p) / n := by
   have hprime : Continuous (fun t ↦ weight t * primeSignal η n t) :=
     continuous_weight.mul (continuous_primeSignal η n)
   have hdiff : Continuous (fun t ↦ weight t - weight t * primeSignal η n t) :=
@@ -92,7 +94,7 @@ theorem cutoffAverage_lower {η : ℝ → ℝ} {n : ℕ} {ε : ℝ} (hn : 1 ≤ 
     weight_mass, intervalIntegral.integral_const_mul, intervalIntegral.integral_const,
     smul_eq_mul, sub_zero] at hLower
   have hUpper : (∫ t in (0 : ℝ)..2 * π, weight t * primeSignal η n t) ≤
-      properPowerBound n := by
+      B / n + (∑ p ∈ primesBetweenSquares n, log p) / n := by
     calc
       _ = ∑ m ∈ primeTerms n, primeWeight η n m * fullKernel (logOffset n m) := by
         simp only [primeSignal, Finset.mul_sum]
@@ -104,9 +106,19 @@ theorem cutoffAverage_lower {η : ℝ → ℝ} {n : ℕ} {ε : ℝ} (hn : 1 ≤ 
         · intro m _
           exact (continuous_weight.mul ((continuous_kernel _).const_mul _)).intervalIntegrable _ _
       _ ≤ interiorKernelSum η n := fullKernel_sum_le_interior η n hη.nonneg
-      _ ≤ properPowerBound n := interior_sum_le_properPowerBound hη.nonneg hη.le_one hn he
+      _ ≤ _ := interior_sum_le_prime_mass hη.nonneg hη.le_one hn hb
   unfold cutoffAverage
   linarith only [hLower, hUpper]
+
+/-- An empty interval forces the weighted average up to one half, subject to
+the proper-power budget and the weighted discrepancy of the sharp formula. -/
+theorem cutoffAverage_lower {η : ℝ → ℝ} {n : ℕ} {ε : ℝ} (hn : 1 ≤ n)
+    (hη : BumpBounds η) (he : emptyInterval n)
+    (herr : ∀ t ∈ Set.Icc (0 : ℝ) (2 * π),
+      weight t * (1 - primeSignal η n t - 2 * zeroSignal n t) ≤ ε) :
+    1 - properPowerBound n - 2 * π * ε ≤ 2 * cutoffAverage n := by
+  simpa [he.primes_eq_empty, properPowerBound, squarePrimePowerBudget] using
+    cutoffAverage_prime_mass hn hη (sum_vonMangoldt_nonprime_between_squares_le n) herr
 
 theorem cutoffAverage_le {n : ℕ} {b : ℝ}
     (h : ∀ t ∈ Set.Icc (0 : ℝ) (2 * π), zeroSignal n t ≤ b) : cutoffAverage n ≤ b := by

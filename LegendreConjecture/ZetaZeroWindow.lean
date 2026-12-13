@@ -26,6 +26,17 @@ private theorem zeta_eventually_ne_zero_punctured (z : ℂ) :
     have hzero : riemannZeta 0 = 0 := heq (by simp)
     norm_num [riemannZeta_zero] at hzero
 
+theorem zeta_strip {z : ℂ} (hzero : riemannZeta z = 0) (him : 0 < z.im) :
+    0 < z.re ∧ z.re < 1 := by
+  have hre₀ : 0 < z.re := by
+    by_contra! hre
+    have hneg : ∀ n : ℕ, z ≠ -n := by rintro n rfl; simp at him
+    have hone : z ≠ 1 := by rintro rfl; simp at him
+    apply riemannZeta_ne_zero_of_one_le_re (s := 1 - z) (by simpa using hre)
+    rw [riemannZeta_one_sub hneg hone, hzero, mul_zero]
+  have hre₁ : z.re < 1 := lt_of_not_ge fun hre => riemannZeta_ne_zero_of_one_le_re hre hzero
+  exact ⟨hre₀,hre₁⟩
+
 /-- Only finitely many zeros of `ζ` have imaginary part in `(0, H]`. -/
 theorem finite_positive_zeta_zeros (H : ℝ) :
     {z : ℂ | riemannZeta z = 0 ∧ 0 < z.im ∧ z.im ≤ H}.Finite := by
@@ -36,13 +47,7 @@ theorem finite_positive_zeta_zeros (H : ℝ) :
   have hfinite := (hrect.inter_right hclosed).finite (hdiscrete.mono inter_subset_right)
   refine hfinite.subset ?_
   rintro z ⟨hzero, him, hH⟩
-  have hre₀ : 0 < z.re := by
-    by_contra! hre
-    have hneg : ∀ n : ℕ, z ≠ -n := by rintro n rfl; simp at him
-    have hone : z ≠ 1 := by rintro rfl; simp at him
-    apply riemannZeta_ne_zero_of_one_le_re (s := 1 - z) (by simpa using hre)
-    rw [riemannZeta_one_sub hneg hone, hzero, mul_zero]
-  have hre₁ : z.re < 1 := lt_of_not_ge fun hre => riemannZeta_ne_zero_of_one_le_re hre hzero
+  obtain ⟨hre₀,hre₁⟩ := zeta_strip hzero him
   exact ⟨⟨⟨hre₀.le, hre₁.le⟩, ⟨him.le, hH⟩⟩, hzero⟩
 
 /-- Every zero of `ζ` with positive imaginary part has positive analytic multiplicity. -/
