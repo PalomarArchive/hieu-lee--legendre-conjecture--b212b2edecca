@@ -64,17 +64,24 @@ private theorem low_zero {A H : ℝ} {n : ℕ} (hn : 4 ≤ n)
     linarith
   linarith only [hT,hH,hA,hratio]
 
-theorem broad_mass (rh : RiemannHypothesis) {η : ℝ → ℝ} (hη : SmoothBump η) :
-    ∃ D : ℝ, 0 < D ∧ ∀ᶠ n : ℕ in atTop,
+theorem broad_mass_above (L : ℝ) (rh : RiemannHypothesis) {η : ℝ → ℝ} (hη : SmoothBump η) :
+    ∃ D : ℝ, L ≤ D ∧ 0 < D ∧ ∀ᶠ n : ℕ in atTop,
       let H := D * log n
       1000000 ≤ H ∧ H / 2 ≤ ∑ m ∈ (primeTerms n).filter (fun m ↦ |logOffset n m| ≤ H),
         primeWeight η n m := by
-  obtain ⟨A,ha,h⟩ := eventually_unitMass
+  obtain ⟨B₀,hB₀,h⟩ := eventually_unitMass
+  let A := max B₀ L
+  have ha : 1 ≤ A := hB₀.trans (le_max_left _ _)
+  have hA : ∀ᶠ n : ℕ in atTop, 1 ≤ A * log n ∧ UnitMass (32 * n) (A * log n) := by
+    filter_upwards [h] with n hn
+    have hu := mul_le_mul_of_nonneg_right (show B₀ ≤ A from le_max_left _ _) (log_natCast_nonneg n)
+    exact ⟨hn.1.trans hu, fun S hS x ↦ (hn.2 S hS x).trans hu⟩
   obtain ⟨B,hb,herr⟩ := window_sharp_smooth_error hη
   let D := 1000000 * A
   have hd : 0 < D := by unfold D; linarith
-  refine ⟨D,hd,?_⟩
-  filter_upwards [h, eventually_ge_atTop (4 : ℕ), eventually_log_power_le 1 hd,
+  have hL : L ≤ D := by unfold D; linarith only [ha, show L ≤ A from le_max_right _ _]
+  refine ⟨D,hL,hd,?_⟩
+  filter_upwards [hA, eventually_ge_atTop (4 : ℕ), eventually_log_power_le 1 hd,
     eventually_log_power_le 2 (show 0 < 100 * D * B by positivity)] with n hn hn4 hs hb'
   let H := D * log n
   have hn0 : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
@@ -103,6 +110,14 @@ theorem broad_mass (rh : RiemannHypothesis) {η : ℝ → ℝ} (hη : SmoothBump
   exact mul_le_mul_of_nonneg_left ((show 3 / 4 - primeSignal η n (t / H) ≤
     1 - primeSignal η n (t / H) - 2 * zeroSignal n (t / H) by linarith only [hz]).trans
       (le_abs_self _)) hw
+
+theorem broad_mass (rh : RiemannHypothesis) {η : ℝ → ℝ} (hη : SmoothBump η) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ n : ℕ in atTop,
+      let H := D * log n
+      1000000 ≤ H ∧ H / 2 ≤ ∑ m ∈ (primeTerms n).filter (fun m ↦ |logOffset n m| ≤ H),
+        primeWeight η n m := by
+  obtain ⟨D,_,hd,h⟩ := broad_mass_above 0 rh hη
+  exact ⟨D,hd,h⟩
 
 end LegendreConjecture.OneSidedZeros
 

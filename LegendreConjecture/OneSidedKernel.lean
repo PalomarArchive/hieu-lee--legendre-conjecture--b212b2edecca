@@ -22,14 +22,12 @@ private theorem integral_sin_mul_frequency {v : ℝ} (hv : v ≠ 0) :
   rw [intervalIntegral.integral_comp_mul_right sin hv, integral_sin]
   simp [div_eq_mul_inv, mul_comm]
 
-theorem integral_oneSidedKernel_eq (u : ℝ) (hu : 1 < |u|) :
+theorem integral_oneSidedKernel_eq_of_ne {u : ℝ} (hu : u ≠ 0) (h : u ^ 2 ≠ 1) :
     (∫ t in (0 : ℝ)..2 * π, ((1 - cos t) / (2 * π)) * ((t / π) * sinc (t * u))) =
       (1 - cos (2 * π * u)) / (2 * π ^ 2 * u ^ 2 * (1 - u ^ 2)) := by
-  have hu_sq : 1 < u ^ 2 := (one_lt_sq_iff_one_lt_abs u).2 hu
-  have hu0 : u ≠ 0 := by intro h; subst u; norm_num at hu_sq
   have hfactor : (u + 1) * (u - 1) ≠ 0 := by
     rw [show (u + 1) * (u - 1) = u ^ 2 - 1 by ring]
-    exact sub_ne_zero.mpr (ne_of_gt hu_sq)
+    exact sub_ne_zero.mpr h
   obtain ⟨hp, hm⟩ := mul_ne_zero_iff.mp hfactor
   have hcos_add : cos (2 * π * (u + 1)) = cos (2 * π * u) := by
     rw [mul_add, mul_one, cos_add_two_pi]
@@ -49,19 +47,26 @@ theorem integral_oneSidedKernel_eq (u : ℝ) (hu : 1 < |u|) :
         rw [sin_add_sin,
           show (t * (u + 1) + t * (u - 1)) / 2 = t * u by ring,
           show (t * (u + 1) - t * (u - 1)) / 2 = t by ring]
-      rw [hproduct, sinc_of_ne_zero (mul_ne_zero ht hu0)]
-      field_simp [pi_ne_zero, ht, hu0]
+      rw [hproduct, sinc_of_ne_zero (mul_ne_zero ht hu)]
+      field_simp [pi_ne_zero, ht, hu]
     _ = _ := by
       rw [intervalIntegral.integral_div, intervalIntegral.integral_sub,
         intervalIntegral.integral_div, intervalIntegral.integral_add,
-        integral_sin_mul_frequency hu0, integral_sin_mul_frequency hp,
+        integral_sin_mul_frequency hu, integral_sin_mul_frequency hp,
         integral_sin_mul_frequency hm, hcos_add, hcos_sub]
-      · field_simp [pi_ne_zero, hu0, hp, hm, ne_of_lt (sub_neg.mpr hu_sq)]
+      · field_simp [pi_ne_zero, hu, hp, hm, sub_ne_zero.mpr h.symm]
         ring
       · exact (hsin (u + 1)).intervalIntegrable _ _
       · exact (hsin (u - 1)).intervalIntegrable _ _
       · exact (hsin u).intervalIntegrable _ _
       · exact (((hsin (u + 1)).add (hsin (u - 1))).div_const _).intervalIntegrable _ _
+
+theorem integral_oneSidedKernel_eq (u : ℝ) (hu : 1 < |u|) :
+    (∫ t in (0 : ℝ)..2 * π, ((1 - cos t) / (2 * π)) * ((t / π) * sinc (t * u))) =
+      (1 - cos (2 * π * u)) / (2 * π ^ 2 * u ^ 2 * (1 - u ^ 2)) := by
+  have hu_sq : 1 < u ^ 2 := (one_lt_sq_iff_one_lt_abs u).2 hu
+  have hu0 : u ≠ 0 := by intro h; subst u; norm_num at hu_sq
+  exact integral_oneSidedKernel_eq_of_ne hu0 (ne_of_gt hu_sq)
 
 theorem integral_oneSidedKernel_nonpos (u : ℝ) (hu : 1 < |u|) :
     (∫ t in (0 : ℝ)..2 * π, ((1 - cos t) / (2 * π)) * ((t / π) * sinc (t * u))) ≤ 0 := by
@@ -157,6 +162,11 @@ theorem one_lt_abs_logOffset_of_outside {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m
     exact (hgap.trans_le hbound).trans_le (le_abs_self _)
 
 end LegendreConjecture.OneSidedZeros
+
+/-- info: 'LegendreConjecture.OneSidedZeros.integral_oneSidedKernel_eq_of_ne' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.OneSidedZeros.integral_oneSidedKernel_eq_of_ne
 
 /-- info: 'LegendreConjecture.OneSidedZeros.integral_oneSidedKernel_eq' depends on axioms:
     [propext, Classical.choice, Quot.sound] -/

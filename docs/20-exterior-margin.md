@@ -55,3 +55,5 @@ $$
 Indeed each unit offset bin on the support meets at most twenty consecutive square cells, with a possible square endpoint in each cell. [Counting those endpoints separately](../LegendreConjecture/PowerBins.lean) gives nonprime mass $O(\log n/n)$ per bin. The [absolute kernel estimate](../LegendreConjecture/KernelMass.lean) sums these costs over the entire support. After scaling, both the nonprime contribution and the sharp-cutoff error are bounded.
 
 Thus $R_n\to+\infty$ if and only if $B_\eta(n)\to+\infty$. The latter still requires the interior prime contribution to outweigh the entire negative exterior by a growing amount in these units.
+
+The [pointwise estimate](21-pointwise-average.md) treats the weaker overshoot target directly. It uses a window of radius $D n\log n$ and requires no abc input.

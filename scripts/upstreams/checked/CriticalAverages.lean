@@ -3,6 +3,7 @@ module
 public import GRH
 public import LegendreConjecture.ShrinkingMargin
 public import LegendreConjecture.PrimeBalance
+public import LegendreConjecture.PointwiseAverage
 
 /-! Specializations that use the kernel-checked critical-line theorem. -/
 
@@ -69,6 +70,22 @@ theorem scaled_margin_iff_prime_balance {η : ℝ → ℝ} (hη : SmoothBump η)
   scaled_average_iff_balance rh (eventually_atTop.mpr
     eventually_at_most_two_proper_powers) hη
 
+theorem overshoot_iff_local_prime_score :
+    (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, cutoffAverage n ≤ 1 / 2 + ε / (log n)^3) ↔
+    ∀ D : ℝ, 1 ≤ D → ∀ᶠ n : ℕ in atTop, 0 < localPrimeScore n (D * log n) :=
+  overshoot_iff_local_score rh
+
+theorem pointwise_bounds :
+    ∃ c : ℝ, 0 < c ∧ ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,
+      1/2 + c / (log n)^3 ≤ cutoffAverage n + centralPrimeMass n ∧
+      cutoffAverage n + centralPrimeMass n ≤ 622225/1000000 + ε / (log n)^3 := by
+  obtain ⟨c,hc,h⟩ := pointwise_margin_with_mass rh
+  exact ⟨c,hc,fun _ he ↦ h.and (pointwise_average_with_mass rh he)⟩
+
+theorem cutoff_average_upper_bound :
+    ∀ᶠ n : ℕ in atTop, cutoffAverage n < 6223 / 10000 :=
+  pointwise_average_lt rh
+
 end LegendreConjecture.Checked
 
 /-- info: 'LegendreConjecture.Checked.square_explicit_formula' depends on axioms:
@@ -120,3 +137,18 @@ end LegendreConjecture.Checked
     [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms LegendreConjecture.Checked.scaled_margin_iff_prime_balance
+
+/-- info: 'LegendreConjecture.Checked.overshoot_iff_local_prime_score' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.Checked.overshoot_iff_local_prime_score
+
+/-- info: 'LegendreConjecture.Checked.pointwise_bounds' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.Checked.pointwise_bounds
+
+/-- info: 'LegendreConjecture.Checked.cutoff_average_upper_bound' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.Checked.cutoff_average_upper_bound

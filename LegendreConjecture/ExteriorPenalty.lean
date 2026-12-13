@@ -18,11 +18,11 @@ namespace LegendreConjecture.OneSidedZeros
 open Finset
 
 /-- Local mass bounds force a quantitative loss from the terms outside the unit window. -/
-theorem exterior_penalty {ι : Type*} (S : Finset ι) (b u : ι → ℝ) {H : ℝ}
+theorem exterior_penalty_of_third {ι : Type*} (S : Finset ι) (b u : ι → ℝ) {H : ℝ}
     (hH : 1000000 ≤ H) (hb : ∀ i ∈ S, 0 ≤ b i)
     (hbin : ∀ x : ℝ, (∑ i ∈ S with x ≤ u i ∧ u i ≤ x + 1 / 1000000, b i) ≤ 2000 / 1000000)
     (hunit : ∀ x : ℝ, (∑ i ∈ S with x ≤ u i ∧ u i ≤ x + 1, b i) ≤ 2000)
-    (hmass : H / 2 ≤ ∑ i ∈ S with |u i| ≤ H, b i) :
+    (hmass : H / 3 ≤ ∑ i ∈ S with |u i| ≤ H, b i) :
     (∑ i ∈ S, b i * fullKernel (u i)) + 1 / (1000000000000000 * H ^ 3) ≤
       ∑ i ∈ S with |u i| ≤ 1, b i * fullKernel (u i) := by
   classical
@@ -104,7 +104,7 @@ theorem exterior_penalty {ι : Type*} (S : Finset ι) (b u : ι → ℝ) {H : �
     exact mem_union_right _ (mem_biUnion.mpr ⟨k,
       mem_Icc.mpr ⟨by exact_mod_cast hkle, by exact_mod_cast hlek⟩, mem_filter.mpr ⟨hiS, hk⟩⟩)
   have hgood : H / 4 ≤ ∑ i ∈ good, b i := by
-    have htruncated : H / 2 ≤ ∑ i ∈ truncated, b i := hmass
+    have htruncated : H / 3 ≤ ∑ i ∈ truncated, b i := hmass
     linarith only [hH, htruncated, hbad, sum_sdiff (f := b) hgTruncated]
   let penalty : ℝ := 1 / (100000000000000 * H ^ 4)
   have hpenalty : 0 ≤ penalty := by dsimp [penalty]; positivity
@@ -141,6 +141,15 @@ theorem exterior_penalty {ι : Type*} (S : Finset ι) (b u : ι → ℝ) {H : �
   change (∑ i ∈ S, b i * fullKernel (u i)) + 1 / (1000000000000000 * H ^ 3) ≤
     ∑ i ∈ inner, b i * fullKernel (u i)
   linarith only [hweighted, hmargin, hsplit]
+
+theorem exterior_penalty {ι : Type*} (S : Finset ι) (b u : ι → ℝ) {H : ℝ}
+    (hH : 1000000 ≤ H) (hb : ∀ i ∈ S, 0 ≤ b i)
+    (hbin : ∀ x : ℝ, (∑ i ∈ S with x ≤ u i ∧ u i ≤ x + 1 / 1000000, b i) ≤ 2000 / 1000000)
+    (hunit : ∀ x : ℝ, (∑ i ∈ S with x ≤ u i ∧ u i ≤ x + 1, b i) ≤ 2000)
+    (hmass : H / 2 ≤ ∑ i ∈ S with |u i| ≤ H, b i) :
+    (∑ i ∈ S, b i * fullKernel (u i)) + 1 / (1000000000000000 * H ^ 3) ≤
+      ∑ i ∈ S with |u i| ≤ 1, b i * fullKernel (u i) := by
+  exact exterior_penalty_of_third S b u hH hb hbin hunit (by linarith only [hH,hmass])
 
 end LegendreConjecture.OneSidedZeros
 

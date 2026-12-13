@@ -256,10 +256,9 @@ private theorem abs_upperSieveWeights_le (R d : ℕ) :
     _ = _ := by ring
 
 
-private theorem sum_abs_upperSieveWeights_le (R : ℕ) :
-    (∑ d ∈ Icc 1 R, |upperSieveWeights R (fun k ↦ (μ k : ℝ) / k) d|) ≤ 2 * R := by
+private theorem sum_divisor_ratios_le (R : ℕ) :
+    (∑ d ∈ Icc 1 R, ∑ k ∈ Icc 1 R with d ∣ k, (d : ℝ) / k) ≤ 2 * R := by
   let S := Icc 1 R
-  apply (sum_le_sum (fun d _ ↦ abs_upperSieveWeights_le R d)).trans
   simp_rw [sum_filter]
   rw [sum_comm]
   have hflip (k : ℕ) (hk : k ∈ S) :
@@ -286,6 +285,10 @@ private theorem sum_abs_upperSieveWeights_le (R : ℕ) :
     _ ≤ ∑ j ∈ S, (R : ℝ) * (1 / (j : ℝ)^2) := sum_le_sum hrows
     _ ≤ (R : ℝ) * 2 := by rw [← mul_sum]; gcongr; exact sum_inv_sq_le_two R
     _ = _ := mul_comm _ _
+
+private theorem sum_abs_upperSieveWeights_le (R : ℕ) :
+    (∑ d ∈ Icc 1 R, |upperSieveWeights R (fun k ↦ (μ k : ℝ) / k) d|) ≤ 2 * R := by
+  exact (sum_le_sum fun d _ ↦ abs_upperSieveWeights_le R d).trans (sum_divisor_ratios_le R)
 
 private theorem card_mul_squarefreeHarmonic_sq_le {A H R : ℕ} {T : Finset ℕ} (hR : 1 ≤ R)
     (hT : T ⊆ Ioc A (A + H)) (hmin : ∀ m ∈ T, R < m.minFac) :
