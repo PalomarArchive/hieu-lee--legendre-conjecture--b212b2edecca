@@ -16,6 +16,10 @@ The [exact cosine filter](docs/10-exact-cosine-filter.md) removes every proper p
 
 The [moving-window argument](docs/11-moving-zero-windows.md) studies the behavior an empty interval would force over long ranges of zero heights. A [finite-height variant](docs/13-finite-height-cosine-test.md) gives a separation threshold on paper. The [tensor comparison](docs/12-tensor-gap-transfer.md) explains why a single gap has insufficient weight for the current ERH argument and why a localized upper bound faces an oscillation obstruction.
 
+The [alignment analysis](docs/14-alignment-orbits.md) shows on paper, under RH, why shifting the zero cutoff by $2\pi(n^2+n+1/2)$ nearly reverses the signed deviation on long windows. It characterizes persistent alignment by a weighted count of prime powers near the midpoint. Lean verifies the [finite shift bound](LegendreConjecture/HalfIntegerWindow.lean) and [resonance argument](LegendreConjecture/PrimeResonance.lean). The missing step is a lower bound at every anchor.
+
+The [integer sampling formulas](docs/15-integer-sampling.md) use a different center for each integer. The paper argument recovers the prime count from zeros through height $O(n^2)$, or $O(n^2/\log n)$ with a local sieve and potentially large signed weights. Lean checks the [arithmetic error per term](LegendreConjecture/IntegerSampling.lean) and [classification threshold](LegendreConjecture/SampledPrimeCount.lean). The analytic error estimates remain outside Lean.
+
 ### Other verified results and reductions
 
 - **Finite verification.** Lean's kernel checks the first 4,096 open square intervals and both pronic halves of the first 256, with the shared endpoint $2$ allowed in the lower half of the first interval. [FiniteChecks.lean](LegendreConjecture/Frontier/FiniteChecks.lean)
