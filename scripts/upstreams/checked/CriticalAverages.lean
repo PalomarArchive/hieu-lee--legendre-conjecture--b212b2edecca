@@ -2,6 +2,7 @@ module
 
 public import GRH
 public import LegendreConjecture.ShrinkingMargin
+public import LegendreConjecture.PrimeBalance
 
 /-! Specializations that use the kernel-checked critical-line theorem. -/
 
@@ -49,6 +50,25 @@ theorem eventually_legendre_of_scaled_average
   eventually_legendre_of_growing_margin rh (eventually_atTop.mpr
     eventually_at_most_two_proper_powers) hz
 
+theorem scaled_margin_bound :
+    ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
+      scaledAverage n + c * n / (log n)^4 ≤ (primesBetweenSquares n).card :=
+  scaled_average_prime_count rh
+
+theorem scaled_margin_on_empty :
+    Tendsto scaledAverage (atTop ⊓ 𝓟 {n | emptyInterval n}) atBot :=
+  empty_scaled_tendsto_atBot rh
+
+theorem legendre_of_small_overshoot
+    (h : ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,
+      cutoffAverage n ≤ 1 / 2 + ε / (log n)^3) : EventuallyLegendre :=
+  eventually_legendre_of_small_overshoot rh h
+
+theorem scaled_margin_iff_prime_balance {η : ℝ → ℝ} (hη : SmoothBump η) :
+    Tendsto scaledAverage atTop atTop ↔ Tendsto (primeBalance η) atTop atTop :=
+  scaled_average_iff_balance rh (eventually_atTop.mpr
+    eventually_at_most_two_proper_powers) hη
+
 end LegendreConjecture.Checked
 
 /-- info: 'LegendreConjecture.Checked.square_explicit_formula' depends on axioms:
@@ -80,3 +100,23 @@ end LegendreConjecture.Checked
     [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms LegendreConjecture.Checked.eventually_legendre_of_scaled_average
+
+/-- info: 'LegendreConjecture.Checked.scaled_margin_bound' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.Checked.scaled_margin_bound
+
+/-- info: 'LegendreConjecture.Checked.scaled_margin_on_empty' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.Checked.scaled_margin_on_empty
+
+/-- info: 'LegendreConjecture.Checked.legendre_of_small_overshoot' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.Checked.legendre_of_small_overshoot
+
+/-- info: 'LegendreConjecture.Checked.scaled_margin_iff_prime_balance' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.Checked.scaled_margin_iff_prime_balance

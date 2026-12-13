@@ -45,3 +45,5 @@ $$
  \frac{n(1/2-Q_n)}{\log(n+1)}\le K .
 $$
 The [checked inputs](16-checked-inputs.md) supply RH and, from abc, the two-power bound for all sufficiently large anchors. It would suffice for this ratio to tend to $+\infty$. For example, the saving $1/2-Q_n\ge\log^2(n+1)/n$ would suffice eventually. This is a sufficient condition, and the argument does not establish it. The finite prefix must also cover the starting index of any eventual proof.
+
+The [exterior margin](20-exterior-margin.md) strengthens this implication. Under RH alone, the ratio tends to $-\infty$ as $n\to\infty$ through indices with empty intervals. This permits a small overshoot above $1/2$ in a sufficient condition.

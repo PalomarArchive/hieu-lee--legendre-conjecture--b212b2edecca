@@ -67,6 +67,52 @@ private theorem weight_mass : (∫ t in (0 : ℝ)..2 * π, weight t) = 1 := by
   rw [integral_weight]
   simp [sin_two_pi, pi_ne_zero]
 
+/-- Integrating the sharp discrepancy leaves the full signed arithmetic sum. -/
+theorem integrated_discrepancy (η : ℝ → ℝ) (n : ℕ) :
+    let f := fun t ↦ weight t * (1 - primeSignal η n t - 2 * zeroSignal n t)
+    IntervalIntegrable f volume 0 (2 * π) ∧
+      (∫ t in (0 : ℝ)..2 * π, f t) =
+        1 - (∑ m ∈ primeTerms n, primeWeight η n m * fullKernel (logOffset n m)) -
+          2 * cutoffAverage n := by
+  intro f
+  have hprime : Continuous (fun t ↦ weight t * primeSignal η n t) :=
+    continuous_weight.mul (continuous_primeSignal η n)
+  have hdiff : Continuous (fun t ↦ weight t - weight t * primeSignal η n t) :=
+    continuous_weight.sub hprime
+  have heq : (∫ t in (0 : ℝ)..2 * π, weight t * primeSignal η n t) =
+      ∑ m ∈ primeTerms n, primeWeight η n m * fullKernel (logOffset n m) := by
+    simp only [primeSignal, Finset.mul_sum]
+    rw [intervalIntegral.integral_finsetSum]
+    · apply Finset.sum_congr rfl
+      intro m _
+      simp_rw [mul_left_comm (weight _) (primeWeight η n m),
+        intervalIntegral.integral_const_mul, fullKernel]
+    · intro m _
+      exact (continuous_weight.mul ((continuous_kernel _).const_mul _)).intervalIntegrable _ _
+  have hf : f = fun t ↦ weight t - weight t * primeSignal η n t -
+      2 * (weight t * zeroSignal n t) := by
+    funext t
+    unfold f
+    ring
+  have hd := hdiff.intervalIntegrable (μ := volume) 0 (2 * π)
+  have hw := (weighted_integrable n).const_mul (2 : ℝ)
+  rw [hf]
+  refine ⟨hd.sub hw, ?_⟩
+  rw [intervalIntegral.integral_sub hd hw, intervalIntegral.integral_sub
+    (continuous_weight.intervalIntegrable _ _) (hprime.intervalIntegrable _ _),
+    weight_mass, heq, intervalIntegral.integral_const_mul, cutoffAverage]
+
+/-- Keeping the complete finite sum retains the loss from exterior prime powers. -/
+theorem cutoffAverage_kernel_sum {η : ℝ → ℝ} {n : ℕ} {ε : ℝ}
+    (herr : ∀ t ∈ Set.Icc (0 : ℝ) (2 * π),
+      weight t * (1 - primeSignal η n t - 2 * zeroSignal n t) ≤ ε) :
+    1 - 2 * π * ε ≤ 2 * cutoffAverage n +
+      ∑ m ∈ primeTerms n, primeWeight η n m * fullKernel (logOffset n m) := by
+  obtain ⟨hi,he⟩ := integrated_discrepancy η n
+  have h := intervalIntegral.integral_mono_on (by positivity) hi intervalIntegrable_const herr
+  rw [he, intervalIntegral.integral_const, smul_eq_mul, sub_zero] at h
+  linarith only [h]
+
 /-- The spectral deficit gives a quantitative lower bound for prime mass. -/
 theorem cutoffAverage_prime_mass {B : ℝ} {η : ℝ → ℝ} {n : ℕ} {ε : ℝ} (hn : 1 ≤ n)
     (hη : BumpBounds η)
@@ -76,39 +122,9 @@ theorem cutoffAverage_prime_mass {B : ℝ} {η : ℝ → ℝ} {n : ℕ} {ε : �
       weight t * (1 - primeSignal η n t - 2 * zeroSignal n t) ≤ ε) :
     1 - B / n - 2 * π * ε ≤ 2 * cutoffAverage n +
       (∑ p ∈ primesBetweenSquares n, log p) / n := by
-  have hprime : Continuous (fun t ↦ weight t * primeSignal η n t) :=
-    continuous_weight.mul (continuous_primeSignal η n)
-  have hdiff : Continuous (fun t ↦ weight t - weight t * primeSignal η n t) :=
-    continuous_weight.sub hprime
-  have hLower : (∫ t in (0 : ℝ)..2 * π, weight t - weight t * primeSignal η n t - ε) ≤
-      ∫ t in (0 : ℝ)..2 * π, 2 * (weight t * zeroSignal n t) := by
-    apply intervalIntegral.integral_mono_on (by positivity)
-      ((hdiff.sub continuous_const).intervalIntegrable _ _)
-      ((weighted_integrable n).const_mul _)
-    intro t ht
-    change weight t - weight t * primeSignal η n t - ε ≤ 2 * (weight t * zeroSignal n t)
-    linarith only [herr t ht]
-  rw [intervalIntegral.integral_sub (hdiff.intervalIntegrable _ _)
-    (continuous_const.intervalIntegrable _ _), intervalIntegral.integral_sub
-    (continuous_weight.intervalIntegrable _ _) (hprime.intervalIntegrable _ _),
-    weight_mass, intervalIntegral.integral_const_mul, intervalIntegral.integral_const,
-    smul_eq_mul, sub_zero] at hLower
-  have hUpper : (∫ t in (0 : ℝ)..2 * π, weight t * primeSignal η n t) ≤
-      B / n + (∑ p ∈ primesBetweenSquares n, log p) / n := by
-    calc
-      _ = ∑ m ∈ primeTerms n, primeWeight η n m * fullKernel (logOffset n m) := by
-        simp only [primeSignal, Finset.mul_sum]
-        rw [intervalIntegral.integral_finsetSum]
-        · apply Finset.sum_congr rfl
-          intro m _
-          simp_rw [mul_left_comm (weight _) (primeWeight η n m),
-            intervalIntegral.integral_const_mul, fullKernel]
-        · intro m _
-          exact (continuous_weight.mul ((continuous_kernel _).const_mul _)).intervalIntegrable _ _
-      _ ≤ interiorKernelSum η n := fullKernel_sum_le_interior η n hη.nonneg
-      _ ≤ _ := interior_sum_le_prime_mass hη.nonneg hη.le_one hn hb
-  unfold cutoffAverage
-  linarith only [hLower, hUpper]
+  have hu := (fullKernel_sum_le_interior η n hη.nonneg).trans
+    (interior_sum_le_prime_mass hη.nonneg hη.le_one hn hb)
+  linarith only [cutoffAverage_kernel_sum herr, hu]
 
 /-- An empty interval forces the weighted average up to one half, subject to
 the proper-power budget and the weighted discrepancy of the sharp formula. -/

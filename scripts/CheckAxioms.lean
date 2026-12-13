@@ -10,7 +10,9 @@ import all LegendreConjecture.BilinearSieveCovariance
 import all LegendreConjecture.BiquadraticRapidityTowers
 import all LegendreConjecture.BlockSieve
 import all LegendreConjecture.BoxCosine
+import all LegendreConjecture.BroadMass
 import all LegendreConjecture.CircleResidues
+import all LegendreConjecture.CompressedWindow
 import all LegendreConjecture.CoprimalityTopology
 import all LegendreConjecture.CosineEnergy
 import all LegendreConjecture.CosineMomentRank
@@ -35,6 +37,9 @@ import all LegendreConjecture.ExceptionalTransfer
 import all LegendreConjecture.ExpandingIntegral
 import all LegendreConjecture.ExplicitFormulaError
 import all LegendreConjecture.ExponentPairs
+import all LegendreConjecture.ExteriorKernel
+import all LegendreConjecture.ExteriorMargin
+import all LegendreConjecture.ExteriorPenalty
 import all LegendreConjecture.FactoredGrowth
 import all LegendreConjecture.FactoredLogDerivative
 import all LegendreConjecture.FareyKernelInversionSieve
@@ -76,6 +81,7 @@ import all LegendreConjecture.IntervalSieve
 import all LegendreConjecture.IntervalUpperSieve
 import all LegendreConjecture.IsolatedFilter
 import all LegendreConjecture.JensenZeros
+import all LegendreConjecture.KernelMass
 import all LegendreConjecture.KummerBinomialAnatomy
 import all LegendreConjecture.LegendreSidon
 import all LegendreConjecture.LogAnchorSpacing
@@ -94,8 +100,10 @@ import all LegendreConjecture.PairedZero
 import all LegendreConjecture.PeakPacking
 import all LegendreConjecture.PoleError
 import all LegendreConjecture.PositiveDampedPrimeCertificates
+import all LegendreConjecture.PowerBins
 import all LegendreConjecture.PowerClassIndependence
 import all LegendreConjecture.PowerFilterCount
+import all LegendreConjecture.PrimeBalance
 import all LegendreConjecture.PrimeBoxGaps
 import all LegendreConjecture.PrimeCountFromSamples
 import all LegendreConjecture.PrimeCounts
@@ -118,6 +126,7 @@ import all LegendreConjecture.RowGeometry
 import all LegendreConjecture.SampledPrimeCount
 import all LegendreConjecture.SamplingLeakage
 import all LegendreConjecture.SamplingSieveBound
+import all LegendreConjecture.ScaledAverage
 import all LegendreConjecture.SchwartzDensity
 import all LegendreConjecture.SelfDualOrderIdealSpectrum
 import all LegendreConjecture.SeparatedEnergy

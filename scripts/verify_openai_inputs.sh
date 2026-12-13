@@ -64,7 +64,9 @@ for m in IntervalPowers PowerFilterCount PronicPowerDistance AbcSpecialization Z
     AverageCancellation SmoothedIndicator SpectralBox PoleError TrivialZeroError ZeroTail \
     ZeroSmoothing SchwartzDensity ExplicitFormulaError PairedZero ExceptionalTransfer \
     SquareTest TrivialResidues SquareTransformValues TrivialMultiplicity ReflectedZeros \
-    ZetaHalfValue SquareResidueSum SquareExplicitFormula ShrinkingMargin; do
+    ZetaHalfValue SquareResidueSum SquareExplicitFormula ShrinkingMargin \
+    CompressedWindow BroadMass ExteriorKernel ExteriorPenalty ExteriorMargin ScaledAverage \
+    KernelMass PowerBins PrimeBalance; do
   cp "$root/LegendreConjecture/$m.lean" "LegendreConjecture/$m.lean"
   lean -o "LegendreConjecture/$m.olean" "LegendreConjecture/$m.lean"
 done

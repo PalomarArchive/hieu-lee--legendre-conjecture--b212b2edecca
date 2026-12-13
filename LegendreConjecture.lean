@@ -40,6 +40,7 @@ public import LegendreConjecture.UnconditionalPrimeGapRecord
 public import LegendreConjecture.SharpRHPrimeFreeConstants
 public import LegendreConjecture.OneSidedZeros
 public import LegendreConjecture.ShrinkingMargin
+public import LegendreConjecture.PrimeBalance
 public import LegendreConjecture.LongWindowCriterion
 public import LegendreConjecture.HalfIntegerWindow
 public import LegendreConjecture.PrimeResonance
