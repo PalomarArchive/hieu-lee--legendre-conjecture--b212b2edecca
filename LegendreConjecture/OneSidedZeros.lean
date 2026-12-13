@@ -208,7 +208,7 @@ def kernel (u t : ℝ) : ℝ := (t / π) * sinc (t * u)
 
 def fullKernel (u : ℝ) : ℝ := ∫ t in (0 : ℝ)..2 * π, weight t * kernel u t
 
-private theorem kernel_eq_sin_div {u : ℝ} (hu : u ≠ 0) (t : ℝ) :
+theorem kernel_eq_sin_div {u : ℝ} (hu : u ≠ 0) (t : ℝ) :
     kernel u t = sin (t * u) / (π * u) := by
   by_cases ht : t = 0
   · simp [kernel, ht]
@@ -523,28 +523,31 @@ theorem exceptional_measure_gt {A : ℝ → ℝ} {η : ℝ → ℝ} {n : ℕ} {K
   linarith [numerical_slack]
 
 /-- The full set of positive-imaginary zeros at the largest cutoff. -/
-def zerosThroughWindow (n : ℕ) : Finset ℂ :=
-  (finite_positive_zeta_zeros (2 * π * height n)).toFinset
+def zerosThroughWindow (n : ℕ) (right : ℝ := 2 * π) : Finset ℂ :=
+  (finite_positive_zeta_zeros (right * height n)).toFinset
 
 /-- The cosine sum divided by the anchor height. The analytic order counts
 multiplicity, and each indicator includes a zero exactly at its cutoff. -/
-def zeroSignal (n : ℕ) (t : ℝ) : ℝ :=
-  ∑ z ∈ zerosThroughWindow n, {r : ℝ | z.im ≤ r * height n}.indicator
+def zeroSignalThrough (n : ℕ) (right t : ℝ) : ℝ :=
+  ∑ z ∈ zerosThroughWindow n right, {r : ℝ | z.im ≤ r * height n}.indicator
     (fun _ ↦ (analyticOrderNatAt riemannZeta z : ℝ) *
       cos (z.im * log (squareCenter n)) / height n) t
+
+def zeroSignal (n : ℕ) : ℝ → ℝ := zeroSignalThrough n (2 * π)
 
 private theorem measurable_cutoff (n : ℕ) (z : ℂ) :
     MeasurableSet {r : ℝ | z.im ≤ r * height n} :=
   measurableSet_le measurable_const (measurable_id.mul_const _)
 
-private theorem measurable_zeroSignal (n : ℕ) : Measurable (zeroSignal n) := by
-  unfold zeroSignal
+theorem measurable_zeroSignalThrough (n : ℕ) (right : ℝ) :
+    Measurable (zeroSignalThrough n right) := by
+  unfold zeroSignalThrough
   fun_prop (disch := exact measurable_cutoff _ _)
 
 private theorem memLp_zeroSignal (n : ℕ) :
     MemLp (zeroSignal n) 2 (volume.restrict window) := by
   let : IsFiniteMeasure (volume.restrict window) := ⟨by simp [window]⟩
-  unfold zeroSignal
+  unfold zeroSignal zeroSignalThrough
   apply memLp_finsetSum
   exact fun z _ ↦ (memLp_const _).indicator (measurable_cutoff n z).nullMeasurableSet
 
@@ -561,7 +564,8 @@ theorem empty_forces_exceptional_cutoffs {η : ℝ → ℝ} {K : ℝ} {n : ℕ}
     (h : AnchorEstimates η K n) (hpower : properPowerBound n ≤ 1 / 4000)
     (hempty : emptyInterval n) :
     measureBound K < volume.real (exceptional (zeroSignal n)) :=
-  exceptional_measure_gt (measurable_zeroSignal n) (memLp_zeroSignal n)
+  exceptional_measure_gt (A := zeroSignal n) (measurable_zeroSignalThrough n (2 * π))
+    (memLp_zeroSignal n)
     h.meanSquare hη h.explicitFormula
     ((fullKernel_sum_le_interior η n hη).trans
       ((interior_sum_le_properPowerBound hη hη' hn hempty).trans hpower)) h.lowCutoff

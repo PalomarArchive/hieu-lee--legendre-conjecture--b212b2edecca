@@ -10,6 +10,14 @@ The Lean sources build without warnings and use no proof placeholders, native de
 
 The frontier map connects the Lean proofs to current work on short intervals, exceptional prime gaps, almost primes, and consecutive real powers. It also tracks the DeepMind, Sernau and OpenAI proof artifacts and identifies the external hypotheses in each local reduction. [Frontier map](docs/08-frontier.md)
 
+### One-sided cancellation research
+
+The [exact cosine filter](docs/10-exact-cosine-filter.md) removes every proper prime power without erasing a prime. Under the stated explicit formula, a strict inequality between two weighted integrals is equivalent to a prime in the interval. A matrix built from $4n-1$ exact samples recovers the prime count by rank. Proving that rank is always positive remains open. [ExactCosineCriterion.lean](LegendreConjecture/ExactCosineCriterion.lean) · [PrimeCountFromSamples.lean](LegendreConjecture/PrimeCountFromSamples.lean)
+
+The [moving-window argument](docs/11-moving-zero-windows.md) studies the behavior an empty interval would force over long ranges of zero heights. A [finite-height variant](docs/13-finite-height-cosine-test.md) gives a separation threshold on paper. The [tensor comparison](docs/12-tensor-gap-transfer.md) explains why a single gap has insufficient weight for the current ERH argument and why a localized upper bound faces an oscillation obstruction.
+
+### Other verified results and reductions
+
 - **Finite verification.** Lean's kernel checks the first 4,096 open square intervals and both pronic halves of the first 256, with the shared endpoint $2$ allowed in the lower half of the first interval. [FiniteChecks.lean](LegendreConjecture/Frontier/FiniteChecks.lean)
 - **A computable lower bound in each interval.** An odd-order inclusion–exclusion sum for the primes through $n/2$, minus a count of surviving factor pairs, bounds the prime count from below for $n\ge7$. Lean checks the bound and the finite error from truncation. Positivity for every $n$ remains open. [TangentSieve.lean](LegendreConjecture/TangentSieve.lean) · [Argument and computation](docs/04-tangent-sieve.md)
 - **Consecutive primes.** The conjecture is equivalent to $\lfloor\sqrt{p_{k+1}}\rfloor \le \lfloor\sqrt{p_k}\rfloor+1$ for every pair of consecutive primes. It is also equivalent to $\pi(n^2)<\pi((n+1)^2)$ for every $n\ge1$. [Basic.lean](LegendreConjecture/Basic.lean)

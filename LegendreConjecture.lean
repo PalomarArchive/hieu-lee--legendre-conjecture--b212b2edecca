@@ -39,6 +39,11 @@ public import LegendreConjecture.SubSelbergShortIntervalConcentration
 public import LegendreConjecture.UnconditionalPrimeGapRecord
 public import LegendreConjecture.SharpRHPrimeFreeConstants
 public import LegendreConjecture.OneSidedZeros
+public import LegendreConjecture.MovingWindowCriterion
+public import LegendreConjecture.PrimeCountFromSamples
+public import LegendreConjecture.IsolatedFilter
+public import LegendreConjecture.PowerFilterCount
+public import LegendreConjecture.TensorScale
 public import LegendreConjecture.ZetaPrimeTrap
 public import LegendreConjecture.ExponentPairs
 public import LegendreConjecture.Fourier.PolyCert
