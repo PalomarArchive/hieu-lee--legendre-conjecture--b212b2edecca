@@ -4,6 +4,7 @@ public import GRH
 public import LegendreConjecture.ShrinkingMargin
 public import LegendreConjecture.PrimeBalance
 public import LegendreConjecture.PointwiseAverage
+public import LegendreConjecture.LogSlack
 
 /-! Specializations that use the kernel-checked critical-line theorem. -/
 
@@ -86,6 +87,26 @@ theorem cutoff_average_upper_bound :
     ∀ᶠ n : ℕ in atTop, cutoffAverage n < 6223 / 10000 :=
   pointwise_average_lt rh
 
+/-- Every sufficiently large square center has a prime within a constant times its base
+times the logarithm of the base. -/
+theorem prime_near_square :
+    ∃ K : ℝ, 0 < K ∧ ∀ᶠ n : ℕ in atTop, ∃ p : ℕ,
+      p.Prime ∧ |(p : ℝ) - squareCenter n| ≤ K * n * log n :=
+  eventually_prime_near_square_of_rh rh
+
+/-- Every sufficiently large square is followed by a prime before the square whose base
+is larger by the ceiling of a constant times its logarithm. -/
+theorem prime_in_square_run :
+    ∃ K : ℝ, 0 < K ∧ ∀ᶠ n : ℕ in atTop, ∃ p : ℕ,
+      p.Prime ∧ n ^ 2 < p ∧ p < (n + ⌈K * log n⌉₊) ^ 2 :=
+  eventually_prime_in_square_run_of_rh rh
+
+/-- Every sufficiently large real base has a prime strictly between its power of fixed
+exponent greater than two and the same power of the next base. -/
+theorem prime_between_real_powers {α : ℝ} (hα : 2 < α) :
+    ∀ᶠ x : ℝ in atTop, ∃ p : ℕ, p.Prime ∧ x ^ α < p ∧ (p : ℝ) < (x + 1) ^ α :=
+  eventually_prime_between_real_powers_of_rh rh hα
+
 end LegendreConjecture.Checked
 
 /-- info: 'LegendreConjecture.Checked.square_explicit_formula' depends on axioms:
@@ -152,3 +173,18 @@ end LegendreConjecture.Checked
     [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms LegendreConjecture.Checked.cutoff_average_upper_bound
+
+/-- info: 'LegendreConjecture.Checked.prime_near_square' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.Checked.prime_near_square
+
+/-- info: 'LegendreConjecture.Checked.prime_in_square_run' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.Checked.prime_in_square_run
+
+/-- info: 'LegendreConjecture.Checked.prime_between_real_powers' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.Checked.prime_between_real_powers

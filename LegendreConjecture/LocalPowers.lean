@@ -63,31 +63,33 @@ private theorem cell_count {k n : ℕ} (hn : 100 ≤ (n : ℝ)) (hk : k ≤ 2 * 
   have he : ((insert (k^2) S).card : ℝ) ≤ (⌊8 * log n⌋₊ : ℝ) + 1 := by exact_mod_cast hu
   exact he.trans (by linarith [Nat.floor_le (show 0 ≤ 8 * log n by linarith)])
 
-theorem local_nonprime_mass {η : ℝ → ℝ} (hη : BumpBounds η) {n : ℕ} {H : ℝ}
+/-- The raw weight of the non-prime terms within `H * n` of the square center is
+`O(H log² n / n)`. -/
+theorem local_nonprime_weight {η : ℝ → ℝ} (hη : BumpBounds η) {n : ℕ} {H : ℝ}
     (hH : 2 ≤ H) (hn : 100 * H ≤ (n : ℝ)) (S : Finset ℕ)
     (hS : ∀ m ∈ S, ¬ m.Prime ∧ |(m : ℝ) - squareCenter n| ≤ H * n) :
-    |∑ m ∈ S, primeWeight η n m * fullKernel (logOffset n m)| ≤
-      1000 * H * (log n)^2 / n := by
+    ∑ m ∈ S, primeWeight η n m ≤ 1000 * H * (log n)^2 / n := by
+  classical
   have hn0 : 0 < (n : ℝ) := by linarith
-  have hl : 0 < log n := log_pos (by linarith)
-  have hH0 : 0 < H := by linarith
+  have hl : 0 ≤ log (n : ℝ) := log_natCast_nonneg n
+  have hH0 : 0 ≤ H := by linarith
   let J := S.filter IsPrimePow
   let K := Icc (n - ⌈H⌉₊ - 1) (n + ⌈H⌉₊ + 2)
   let P (k : ℕ) := insert (k^2) (properPrimePowers k)
   have hceil := Nat.le_ceil H
-  have hceil' := Nat.ceil_lt_add_one hH0.le
+  have hceil' := Nat.ceil_lt_add_one hH0
   have hkc : ⌈H⌉₊ + 2 ≤ n := by
     exact_mod_cast (show (⌈H⌉₊ : ℝ) + 2 ≤ n by linarith)
   have hKcard : (K.card : ℝ) ≤ 6 * H := by
-    have hu : K.card ≤ 2 * ⌈H⌉₊ + 4 := by unfold K; rw [Nat.card_Icc]; omega
-    have hu' : (K.card : ℝ) ≤ 2 * (⌈H⌉₊ : ℝ) + 4 := by exact_mod_cast hu
+    have h : K.card ≤ 2 * ⌈H⌉₊ + 4 := by unfold K; rw [Nat.card_Icc]; omega
+    have h' : (K.card : ℝ) ≤ 2 * (⌈H⌉₊ : ℝ) + 4 := by exact_mod_cast h
     linarith
   have hsub : J ⊆ K.biUnion P := by
     intro m hm
-    obtain ⟨hs,hpow⟩ := mem_filter.mp hm
-    obtain ⟨hnp,hd⟩ := hS m hs
+    obtain ⟨hs, hpow⟩ := mem_filter.mp hm
+    obtain ⟨hnp, hd⟩ := hS m hs
     rw [squareCenter, abs_le] at hd
-    have hsq : ((m.sqrt : ℝ) + 1)^2 > m := by exact_mod_cast Nat.lt_succ_sqrt' m
+    have hsq : (m : ℝ) < ((m.sqrt : ℝ) + 1)^2 := by exact_mod_cast Nat.lt_succ_sqrt' m
     have hlo : (m.sqrt : ℝ)^2 ≤ m := by exact_mod_cast Nat.sqrt_le' m
     have hk1 : (n : ℝ) ≤ m.sqrt + (⌈H⌉₊ : ℝ) + 1 := by
       by_contra! h
@@ -100,10 +102,10 @@ theorem local_nonprime_mass {η : ℝ → ℝ} (hη : BumpBounds η) {n : ℕ} {
           (show 0 < (m.sqrt : ℝ) by linarith)]
     have hk1' : n ≤ m.sqrt + ⌈H⌉₊ + 1 := by exact_mod_cast hk1
     have hk2' : m.sqrt ≤ n + ⌈H⌉₊ + 2 := by exact_mod_cast hk2
-    refine mem_biUnion.mpr ⟨m.sqrt, mem_Icc.mpr ⟨by omega,hk2'⟩, mem_insert.mpr ?_⟩
-    rcases (Nat.sqrt_le' m).eq_or_lt with he|he
+    refine mem_biUnion.mpr ⟨m.sqrt, mem_Icc.mpr ⟨by omega, hk2'⟩, mem_insert.mpr ?_⟩
+    rcases (Nat.sqrt_le' m).eq_or_lt with he | he
     · exact Or.inl he.symm
-    exact Or.inr (mem_filter.mpr ⟨mem_Ioo.mpr ⟨he,Nat.lt_succ_sqrt' m⟩,hnp,hpow⟩)
+    · exact Or.inr (mem_filter.mpr ⟨mem_Ioo.mpr ⟨he, Nat.lt_succ_sqrt' m⟩, hnp, hpow⟩)
   have hj : (J.card : ℝ) ≤ 60 * H * log n := by
     calc
       _ ≤ ∑ k ∈ K, ((P k).card : ℝ) := by
@@ -112,7 +114,7 @@ theorem local_nonprime_mass {η : ℝ → ℝ} (hη : BumpBounds η) {n : ℕ} {
         cell_count (n := n) (by linarith) (by have := (mem_Icc.mp hk).2; omega)
       _ ≤ _ := by
         rw [sum_const, nsmul_eq_mul]
-        linarith only [mul_le_mul_of_nonneg_right hKcard hl.le]
+        linarith only [mul_le_mul_of_nonneg_right hKcard hl]
   have hw (m : ℕ) (hm : m ∈ J) : primeWeight η n m ≤ 6 * log n / n := by
     have hd := (hS m (mem_filter.mp hm).1).2
     rw [squareCenter, abs_le] at hd
@@ -124,28 +126,32 @@ theorem local_nonprime_mass {η : ℝ → ℝ} (hη : BumpBounds η) {n : ℕ} {
       nlinarith [mul_le_mul_of_nonneg_right hn (sq_nonneg (n : ℝ)),
         mul_le_mul_of_nonneg_right hH (sq_nonneg (n : ℝ))]
     have hv : vonMangoldt m ≤ 3 * log n := vonMangoldt_le_log.trans
-      (by simpa only [log_pow,Nat.cast_ofNat] using log_le_log hp hu)
+      (by simpa only [log_pow, Nat.cast_ofNat] using log_le_log hp hu)
     unfold primeWeight
     rw [div_le_div_iff₀ (sqrt_pos.2 hp) hn0]
     have ha := mul_le_of_le_one_right (vonMangoldt_nonneg (n := m))
       (hη.le_one (log m - log (squareCenter n)))
     linarith only [mul_le_mul_of_nonneg_right (ha.trans hv) hn0.le,
-      mul_le_mul_of_nonneg_left hr hl.le]
+      mul_le_mul_of_nonneg_left hr hl]
   rw [← sum_subset (show J ⊆ S from filter_subset _ _) (fun m hm h ↦ by
-    have hp : ¬ IsPrimePow m := fun hp ↦ h (mem_filter.mpr ⟨hm,hp⟩)
-    simp [primeWeight,vonMangoldt_eq_zero_iff.mpr hp])]
+    have hp : ¬ IsPrimePow m := fun hp ↦ h (mem_filter.mpr ⟨hm, hp⟩)
+    simp [primeWeight, vonMangoldt_eq_zero_iff.mpr hp])]
   calc
-    _ ≤ ∑ m ∈ J, |primeWeight η n m * fullKernel (logOffset n m)| := abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _ ∈ J, 6 * log n / n := by
-      apply sum_le_sum
-      intro m hm
-      rw [abs_mul, abs_of_nonneg (hη.weight_nonneg n m)]
-      exact (mul_le_of_le_one_right (hη.weight_nonneg n m) (abs_fullKernel_le_one _)).trans
-        (hw m hm)
+    _ ≤ ∑ _ ∈ J, 6 * log n / n := sum_le_sum hw
     _ ≤ _ := by
-      rw [sum_const,nsmul_eq_mul, ← mul_div_assoc]
+      rw [sum_const, nsmul_eq_mul, ← mul_div_assoc]
       apply div_le_div_of_nonneg_right _ hn0.le
-      linarith only [mul_le_mul_of_nonneg_right hj hl.le, mul_pos hH0 (pow_pos hl 2)]
+      nlinarith only [mul_le_mul_of_nonneg_right hj hl, mul_nonneg hH0 (sq_nonneg (log (n : ℝ)))]
+
+theorem local_nonprime_mass {η : ℝ → ℝ} (hη : BumpBounds η) {n : ℕ} {H : ℝ}
+    (hH : 2 ≤ H) (hn : 100 * H ≤ (n : ℝ)) (S : Finset ℕ)
+    (hS : ∀ m ∈ S, ¬ m.Prime ∧ |(m : ℝ) - squareCenter n| ≤ H * n) :
+    |∑ m ∈ S, primeWeight η n m * fullKernel (logOffset n m)| ≤
+      1000 * H * (log n)^2 / n := by
+  refine (abs_sum_le_sum_abs _ _).trans ((sum_le_sum fun m _ ↦ ?_).trans
+    (local_nonprime_weight hη hH hn S hS))
+  rw [abs_mul, abs_of_nonneg (hη.weight_nonneg n m)]
+  exact mul_le_of_le_one_right (hη.weight_nonneg n m) (abs_fullKernel_le_one _)
 
 end LegendreConjecture.OneSidedZeros
 

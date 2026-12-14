@@ -53,6 +53,8 @@ public import LegendreConjecture.ShortMoments
 public import LegendreConjecture.DeletionBarrier
 public import LegendreConjecture.AnalyticBarrier
 public import LegendreConjecture.ZeroMoments
+public import LegendreConjecture.SpectralBarrier
+public import LegendreConjecture.LogSlack
 public import LegendreConjecture.SamplingSieveBound
 public import LegendreConjecture.PrimeCountFromSamples
 public import LegendreConjecture.IsolatedFilter

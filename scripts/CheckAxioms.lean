@@ -99,6 +99,7 @@ import all LegendreConjecture.LocalPowers
 import all LegendreConjecture.LocalPrimeScore
 import all LegendreConjecture.LocalPrimeWeight
 import all LegendreConjecture.LogAnchorSpacing
+import all LegendreConjecture.LogSlack
 import all LegendreConjecture.LogTransform
 import all LegendreConjecture.LogTransformDecay
 import all LegendreConjecture.LogarithmicTail
@@ -159,6 +160,7 @@ import all LegendreConjecture.SineMajorant
 import all LegendreConjecture.SmoothedIndicator
 import all LegendreConjecture.SpacingGap
 import all LegendreConjecture.SpacingRadical
+import all LegendreConjecture.SpectralBarrier
 import all LegendreConjecture.SpectralBox
 import all LegendreConjecture.SquareAnchoredSemiprimeReduction
 import all LegendreConjecture.SquareExplicitFormula

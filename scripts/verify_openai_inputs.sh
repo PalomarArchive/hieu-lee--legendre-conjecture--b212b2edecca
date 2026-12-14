@@ -68,7 +68,8 @@ for m in IntervalPowers PowerFilterCount PronicPowerDistance AbcSpecialization Z
     CompressedWindow BroadMass ExteriorKernel ExteriorPenalty ExteriorMargin ScaledAverage \
     KernelMass PowerBins PrimeBalance CubicTail KernelContinuity LinearOffset LocalPowers \
     LocalPrimeWeight LogarithmicTail LocalPrimeScore Overshoot RadicalFiber HarmonicSieve \
-    LinearSieve DensityTransfer SineMajorant EnvelopeSum NearEnvelope FarEnvelope ExteriorBudget PointwiseAverage; do
+    LinearSieve DensityTransfer SineMajorant EnvelopeSum NearEnvelope FarEnvelope ExteriorBudget PointwiseAverage \
+    LogSlack; do
   cp "$root/LegendreConjecture/$m.lean" "LegendreConjecture/$m.lean"
   lean -o "LegendreConjecture/$m.olean" "LegendreConjecture/$m.lean"
 done
