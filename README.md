@@ -203,6 +203,15 @@ The default build runs the theorem guards and the `CheckAxioms` target. It check
 
 For a local proof edit, build its module first, for example `lake build +LegendreConjecture.OneSidedZeros`. When adding a module, add its `import all` to [CheckAxioms.lean](scripts/CheckAxioms.lean) so the audit sees its private declarations. Run `lake build` for the integrated check.
 
+### Use classical abc on Lean 4.36
+
+Import [`LegendreConjecture.CheckedAbc`](LegendreConjecture/CheckedAbc.lean) for
+`LegendreConjecture.Checked.classicalAbc`. Lake builds the pinned source port of
+OpenAI's proof. For example, `abc_integer_bound Checked.classicalAbc 3 (by decide)`
+in the `LegendreConjecture` namespace gives a uniform bound on $c^3$ by a constant
+times $\operatorname{rad}(abc)^4$. To check just this input, run
+`lake --wfail build +LegendreConjecture.CheckedAbc`.
+
 ### Check the abc and GRH proofs on their original toolchain
 
 ```bash

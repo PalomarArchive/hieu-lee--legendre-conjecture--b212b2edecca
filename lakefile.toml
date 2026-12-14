@@ -15,6 +15,11 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.36.0"
 
+[[require]]
+name = "OAI"
+git = "https://github.com/markprizmic1-source/openai-math-lean436"
+rev = "0a39fb52b8a2f36603dd3e776b2a05e86658d0e1"
+
 [[lean_lib]]
 name = "LegendreConjecture"
 roots = ["LegendreConjecture", "LegendreConjecture.Frontier.Cryptids"]

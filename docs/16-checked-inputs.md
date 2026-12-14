@@ -11,7 +11,9 @@ lake --wfail build
 bash scripts/verify_openai_inputs.sh
 ```
 
-The default build uses Lean 4.36.0. It checks the local reductions and the finite certificates. The second command reuses the arithmetic, half-plane, moving-radical and moving-window modules on Lean 4.34.1 with [the upstream Mathlib revision](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612). Changes to core definitions, including the recursor for `Decidable`, prevent direct reuse of the older proof terms with the new definitions.
+The default build uses Lean 4.36.0. It checks the local reductions, the finite certificates and [classical abc](../LegendreConjecture/CheckedAbc.lean) from source. The pinned [Lean 4.36 port by Mark Vladimir Prizmic](https://github.com/markprizmic1-source/openai-math-lean436/tree/0a39fb52b8a2f36603dd3e776b2a05e86658d0e1) supplies `OAI.NumberTheory.ABC.abc.variants.lt_constant_mul`. The declaration `LegendreConjecture.Checked.classicalAbc` checks its type against the same local statement used by the replay. Higher abc and the RH inputs remain separate.
+
+The second command reuses the arithmetic, half-plane, moving-radical and moving-window modules on Lean 4.34.1 with [the upstream Mathlib revision](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612). Changes to core definitions, including the recursor for `Decidable`, prevent direct reuse of the older proof terms with the new definitions.
 
 The replay needs Elan, Git, curl, flock, sha256sum, Python 3 and either zstd or Python 3.14's compression.zstd. It uses the export reader from the installed 4.36.0 sources, compiled under 4.34.1. The optional Python package orjson speeds up the dependency pass. Keep space for a second toolchain, Mathlib and its build cache, and three expanded exports. Set `LEGENDRE_INPUT_CACHE` to a directory on disk to place `checked-inputs` there instead of under `.lake`. Use `LEAN_NUM_THREADS=1` to limit parallelism on small machines.
 

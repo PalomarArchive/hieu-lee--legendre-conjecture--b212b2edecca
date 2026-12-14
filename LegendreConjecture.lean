@@ -1,6 +1,7 @@
 module
 
 public import LegendreConjecture.Basic
+public import LegendreConjecture.CheckedAbc
 public import LegendreConjecture.IntervalSieve
 public import LegendreConjecture.BlockSieve
 public import LegendreConjecture.TangentSieve
