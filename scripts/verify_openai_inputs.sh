@@ -69,7 +69,9 @@ for m in IntervalPowers PowerFilterCount PronicPowerDistance AbcSpecialization Z
     KernelMass PowerBins PrimeBalance CubicTail KernelContinuity LinearOffset LocalPowers \
     LocalPrimeWeight LogarithmicTail LocalPrimeScore Overshoot RadicalFiber HarmonicSieve \
     LinearSieve DensityTransfer SineMajorant EnvelopeSum NearEnvelope FarEnvelope ExteriorBudget PointwiseAverage \
-    LogSlack PairWindow PairEnergy PairCutoff PairHeights PairCorrelation PairTransfer; do
+    LogSlack PairWindow PairEnergy PairCutoff PairHeights PairCorrelation PairTransfer \
+    SineDensity SineDomination SineProbe SinePeriod SineStrips SineLeakage SineResidual SineSignal \
+    SineTransfer; do
   cp "$root/LegendreConjecture/$m.lean" "LegendreConjecture/$m.lean"
   lean -o "LegendreConjecture/$m.olean" "LegendreConjecture/$m.lean"
 done
@@ -123,7 +125,7 @@ for module in ABC GRH Higher; do
   echo "Checked $module"
 done
 for module in RationalHeight RationalSupport RationalFour ExceptionalDirections PolynomialResidue \
-    MovingBound RowStrip Applications CriticalAverages; do
+    MovingBound RowStrip Applications CriticalAverages SineAverages; do
   lean -o "$module.olean" "$module.lean"
   echo "Checked $module"
 done

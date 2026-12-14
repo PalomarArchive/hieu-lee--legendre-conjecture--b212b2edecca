@@ -22,6 +22,8 @@ The [spectral barrier](docs/23-spectral-barrier.md) moves the weight instead of 
 
 ### One-sided cancellation research
 
+The [sine-weighted criterion](docs/26-sine-bandwidth.md) uses zeros through $(5\pi/6)(n+2)$. Under RH, an empty square interval eventually forces the normalized sum to be at least $1/12-\varepsilon$ for each $\varepsilon>0$. Together with RH, an eventual fixed saving below $1/12$ would imply eventual Legendre. Lean also proves an unconditional dyadic energy estimate for this family of sums. [Prime-mass transfer](LegendreConjecture/SineTransfer.lean) · [Upstream RH replay](scripts/upstreams/checked/SineAverages.lean)
+
 The [pair-correlation criterion](docs/25-pair-correlation.md) uses the Gaussian-smoothed triangular kernel in [Gou, Wang and Xu, §5](https://arxiv.org/html/2611.18825v1#S5). At indices where the signed zero average $Q_n\ge1/4$, an upper bound on a sum of $O(\log\log n)$ correlations would force $Q_n<0.45$ eventually. With RH this implies eventual Legendre. The [Lean proof](LegendreConjecture/PairTransfer.lean) uses a real-variable estimate for the two smoothed trigonometric sums. The correlation bound and the paper's zeta-ratios hypothesis remain open.
 
 Lean proves the [positive-axis Guinand–Weil formula](docs/19-positive-axis-formula.md) for smooth compactly supported real tests vanishing on the nonpositive half-line and a [dyadic energy bound](docs/18-dyadic-cancellation.md) for the signed zero averages. Both are independent of RH. With RH, the two results imply that for each fixed $\delta>0$, all but $O_\delta(\log^2 N)$ indices $N\le n<2N$ have more than $(1-\delta)n/(2\log(n+1))$ primes strictly between the squares. The [upstream replay](scripts/upstreams/checked/CriticalAverages.lean) supplies the RH proof. The count still permits one prime-free interval in every block. [Lean statements](LegendreConjecture/SquareExplicitFormula.lean)
@@ -178,7 +180,8 @@ Each breakthrough below pairs a standalone, zero-warning, axiom-clean Lean 4 for
 │   ├── 01-prime-gaps-world-record.md           # Full proof of B_q <= 336/109, B <= 3 / 2.965, & Fourier certs
 │   ├── 02-zeta-prime-small-gap-trap.md         # Uniform proof of the zeta'(s) small-gap trap & cutoffs
 │   ├── 03-legendre-hyperbola-forest-and-barriers.md  # Structural theorems, n <= 250k laws, & 8-wave obstruction map
-│   └── 08-frontier.md                         # Frontier results, Lean coverage, and pinned upstream proofs
+│   ├── 08-frontier.md                         # Frontier results, Lean coverage, and pinned upstream proofs
+│   └── 26-sine-bandwidth.md                   # Sine-weighted zero sum and density-cap threshold
 └── .github/workflows/lean_action_ci.yml        # GitHub Actions CI building LegendreConjecture
 ```
 

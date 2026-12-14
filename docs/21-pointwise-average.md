@@ -1,5 +1,7 @@
 # A uniform bound for the signed zero average
 
+The [sine-weighted criterion](26-sine-bandwidth.md) uses a shorter cutoff and a separate pointwise upper-bound hypothesis.
+
 Write $x_n=n^2+n+1/2$, $v_m=(m-x_n)/n$, $I_n=(n^2,(n+1)^2)$ and let $Q_n$ be the [signed zero average](20-exterior-margin.md). Use the even kernel
 $$
  g(v)=\frac{1-\cos(2\pi v)}{2\pi^2v^2(1-v^2)},\qquad

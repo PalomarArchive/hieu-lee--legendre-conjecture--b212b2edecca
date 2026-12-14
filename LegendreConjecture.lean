@@ -42,6 +42,9 @@ public import LegendreConjecture.OneSidedZeros
 public import LegendreConjecture.ShrinkingMargin
 public import LegendreConjecture.PrimeBalance
 public import LegendreConjecture.PointwiseAverage
+public import LegendreConjecture.SineEnergy
+public import LegendreConjecture.SineGapModel
+public import LegendreConjecture.SineTransfer
 public import LegendreConjecture.LongWindowCriterion
 public import LegendreConjecture.HalfIntegerWindow
 public import LegendreConjecture.PrimeResonance
