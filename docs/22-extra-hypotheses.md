@@ -48,7 +48,11 @@ once $n$ is large. Lean proves this as `eventually_windowMoment_ge_of_empty`. Co
 
 The local form uses the same lower bound on one window. A uniform bound $\sum_{y\le x<y+L}|\Delta|^q\le K\,L(\sqrt X\log X)^{q/2}$ for $X\le y\le3X$ forces eventual Legendre when $L\ge\sqrt X+1$ and $L(\log X)^{q/2}/X^{q/4+1/2}\to0$ (`eventuallyLegendre_of_local_windowMoment`). For $q=2$ the condition is $L\log X/X\to0$.
 
-## The deletion barrier: why pair correlation does not suffice
+### A second term resolves the distinction
+
+The [local variance proof](24-local-variance.md) uses a different kind of precision. Fix the integer length $h=n$ and take the difference of the prefix variances at $X=n^2+n$ and $X=n^2$. This is exactly a local second moment over $n$ centers. The two main terms of the sharper variance conjecture differ by $o(n^3)$ between these endpoints. Remainders $o(hX)$ therefore suffice for eventual Legendre, even if the conjecture is assumed only along $h=\lfloor\sqrt X\rfloor$. The leading asymptotic's error $o(hX\log(X/h))$ need not be this small.
+
+## The deletion barrier for leading moment asymptotics
 
 Let $a'$ be $a$ with its weight removed from every $I_{2^k}$ ([WeightDeletion.lean](../LegendreConjecture/WeightDeletion.lean)). Then $a'$ carries no prime mass in infinitely many square intervals. Each statement below is proved for every nonnegative weight that satisfies the eventual mass bound $\sum_{m\in I_n}a(m)\le Cn$. Lean proves the bound for $\Lambda$ with $C=200$ from the repository's Brun–Titchmarsh estimate (`massBound_vonMangoldt`).
 

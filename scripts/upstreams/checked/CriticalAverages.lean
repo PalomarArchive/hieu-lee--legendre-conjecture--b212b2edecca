@@ -5,6 +5,7 @@ public import LegendreConjecture.ShrinkingMargin
 public import LegendreConjecture.PrimeBalance
 public import LegendreConjecture.PointwiseAverage
 public import LegendreConjecture.LogSlack
+public import LegendreConjecture.PairTransfer
 
 /-! Specializations that use the kernel-checked critical-line theorem. -/
 
@@ -65,6 +66,10 @@ theorem legendre_of_small_overshoot
     (h : ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,
       cutoffAverage n ≤ 1 / 2 + ε / (log n)^3) : EventuallyLegendre :=
   eventually_legendre_of_small_overshoot rh h
+
+theorem legendre_of_pair_estimate
+    (h : ∀ᶠ n : ℕ in atTop, 1 / 4 ≤ cutoffAverage n → pairEstimate n) : EventuallyLegendre :=
+  eventually_legendre_of_pair_estimate rh h
 
 theorem scaled_margin_iff_prime_balance {η : ℝ → ℝ} (hη : SmoothBump η) :
     Tendsto scaledAverage atTop atTop ↔ Tendsto (primeBalance η) atTop atTop :=
@@ -153,6 +158,11 @@ end LegendreConjecture.Checked
     [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms LegendreConjecture.Checked.legendre_of_small_overshoot
+
+/-- info: 'LegendreConjecture.Checked.legendre_of_pair_estimate' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms LegendreConjecture.Checked.legendre_of_pair_estimate
 
 /-- info: 'LegendreConjecture.Checked.scaled_margin_iff_prime_balance' depends on axioms:
     [propext, Classical.choice, Quot.sound] -/

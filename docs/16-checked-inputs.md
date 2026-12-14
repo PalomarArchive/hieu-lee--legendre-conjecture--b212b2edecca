@@ -31,6 +31,8 @@ These results use the same [integer conversion](../LegendreConjecture/AbcSpecial
 
 ## What is still external
 
+The [RH replay](../scripts/upstreams/checked/CriticalAverages.lean) also specializes the [pair-correlation criterion](25-pair-correlation.md) to the actual zeta zeros. It leaves the bound on the sum of correlations at selected square centers as a premise. The [logarithmic-derivative route](../LegendreConjecture/PairRatios.lean) in the default toolchain takes a contour comparison and an averaged error estimate as inputs. The [variance route](24-local-variance.md) is independent of RH and requires a local upper bound or a two-term variance estimate.
+
 The following are separate research routes. In particular, proving a statement of the form “if a gap estimate holds then Legendre follows” does not require the gap estimate to hold. The project cannot yet assert the consequent independently.
 
 | Route | Missing step for an unconditional application |

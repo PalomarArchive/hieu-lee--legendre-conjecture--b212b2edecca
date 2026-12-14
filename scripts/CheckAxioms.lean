@@ -98,6 +98,7 @@ import all LegendreConjecture.LinearSieve
 import all LegendreConjecture.LocalPowers
 import all LegendreConjecture.LocalPrimeScore
 import all LegendreConjecture.LocalPrimeWeight
+import all LegendreConjecture.LocalVariance
 import all LegendreConjecture.LogAnchorSpacing
 import all LegendreConjecture.LogSlack
 import all LegendreConjecture.LogTransform
@@ -114,6 +115,17 @@ import all LegendreConjecture.OneSidedKernel
 import all LegendreConjecture.OneSidedZeros
 import all LegendreConjecture.OrbitResonance
 import all LegendreConjecture.Overshoot
+import all LegendreConjecture.PairCorrelation
+import all LegendreConjecture.PairCutoff
+import all LegendreConjecture.PairDerivative
+import all LegendreConjecture.PairEnergy
+import all LegendreConjecture.PairHeights
+import all LegendreConjecture.PairKernelIdentity
+import all LegendreConjecture.PairRatioKernel
+import all LegendreConjecture.PairRatios
+import all LegendreConjecture.PairTransfer
+import all LegendreConjecture.PairWindow
+import all LegendreConjecture.PairWindowAutocorrelation
 import all LegendreConjecture.PairedZero
 import all LegendreConjecture.PeakPacking
 import all LegendreConjecture.PointwiseAverage

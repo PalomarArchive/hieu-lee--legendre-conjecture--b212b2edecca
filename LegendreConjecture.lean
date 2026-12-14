@@ -50,6 +50,9 @@ public import LegendreConjecture.SievedSampling
 public import LegendreConjecture.SamplingLeakage
 public import LegendreConjecture.WeightDeletion
 public import LegendreConjecture.ShortMoments
+public import LegendreConjecture.LocalVariance
+public import LegendreConjecture.PairRatios
+public import LegendreConjecture.PairKernelIdentity
 public import LegendreConjecture.DeletionBarrier
 public import LegendreConjecture.AnalyticBarrier
 public import LegendreConjecture.ZeroMoments
