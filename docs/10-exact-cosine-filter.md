@@ -1,6 +1,6 @@
 # Exact one-sided averages and recovery of the prime count
 
-This is a reduction. The missing assertion is strictness of the zero-side inequality at every square. The proof below uses RH and the [Guinand–Weil explicit formula, Lemma 6](https://arxiv.org/pdf/1708.04122#page=17). In [ExactCosineCriterion.lean](../LegendreConjecture/ExactCosineCriterion.lean) the specialized explicit formula is a hypothesis. The finite algebraic and real-variable lemmas do not assume it.
+Under RH, [CosineTransfer.lean](../LegendreConjecture/CosineTransfer.lean) proves that Legendre's conjecture is equivalent to $Z_n<M_n$ for every $n\ge2$. The strict inequality remains open. The proof specializes the [positive-axis formula](19-positive-axis-formula.md) to the compact cosine test in this note.
 
 ## One nonnegative vertical weight
 
@@ -62,6 +62,8 @@ $$
 $$
 The term at $H$ tends to zero by Riemann–Lebesgue. The derivative formula and finitely many box averages give $K'(t)=O_n(|t|^{-3})$ at infinity. With the zero count $O(V\log(2+V))$ this justifies absolute interchange in $Z_b$. Pairing the ordinates now gives (1).
 
+For $b=1$, [CosineResidues.lean](../LegendreConjecture/CosineResidues.lean) and [CosineSummability.lean](../LegendreConjecture/CosineSummability.lean) justify smoothing the continuous test and passing to the limit. The transform has quadratic decay from integration by parts on four pieces. [CosinePrimitive.lean](../LegendreConjecture/CosinePrimitive.lean) evaluates the difference of the two kernel tails. [CosineCumulative.lean](../LegendreConjecture/CosineCumulative.lean) identifies the paired residue sum with the cumulative integral $Z_n$ under RH.
+
 **At $b=1$ every surviving weight is strictly positive.** Therefore $Z_1\le M_1$, with equality exactly on a prime-free interval. The zero integral has nonnegative weights on the cumulative cosine sum. There is no proper-power error, limiting cutoff, or finite-prefix assumption in this equivalence. The case $n=1$ uses the prime 2. The sign of the kernel alone cannot prove strictness. Adding the same squared sinc factors for every interior integer preserves the sign proof but forces equality even in intervals full of primes.
 
 ## Counting by rank
@@ -76,7 +78,7 @@ $$
 $$
 This uses $4n-1$ exact samples of $D$. Each zero integral uses the full spectrum. Finite samples do not mean finitely many zeros. The matrix may be ill-conditioned in floating point.
 
-[CosineSamples.lean](../LegendreConjecture/CosineSamples.lean) proves the finite sampling rule. [CosineMomentRank.lean](../LegendreConjecture/CosineMomentRank.lean) proves the arithmetic rank identity unconditionally. [PrimeCountFromSamples.lean](../LegendreConjecture/PrimeCountFromSamples.lean) joins them for an odd function satisfying the sample identities (1) at those positive integers. Its application to the zeta integrals uses the preceding paper proof.
+[CosineSamples.lean](../LegendreConjecture/CosineSamples.lean) proves the finite sampling rule. [CosineMomentRank.lean](../LegendreConjecture/CosineMomentRank.lean) proves the arithmetic rank identity unconditionally. [PrimeCountFromSamples.lean](../LegendreConjecture/PrimeCountFromSamples.lean) joins them for an odd function satisfying the sample identities (1) at those positive integers. [CosineRankTransfer.lean](../LegendreConjecture/CosineRankTransfer.lean) uses the full residue sum to supply these samples. The rank theorem in [CosineTransfer.lean](../LegendreConjecture/CosineTransfer.lean) requires only $n\ge2$. It uses zeros with their real parts and multiplicities. The cumulative cosine representation under RH above is used for the strict comparison at $b=1$.
 
 ## Removing repeated filter zeros
 

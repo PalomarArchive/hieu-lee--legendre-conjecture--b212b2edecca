@@ -1,6 +1,6 @@
 # Deterministic Two-Pole Small-Gap Trap for $\zeta'(s)$ and a 28-Year RH World Record for $m^-(c) > 0$
 
-This write-up gives the complete, uniform proof of our deterministic small-gap trap for zeros of $\zeta'(s)$ under the Riemann Hypothesis (RH), together with its formal verification in `LegendreConjecture/ZetaPrimeTrap.lean` (zero `sorry`, zero custom axioms) and its quantitative implications for Soundararajan's horizontal zero-distribution function $m^-(c)$ and the Alternative Hypothesis (AH).
+The deterministic trap gives exactly one simple zero of $\zeta'$ in a rectangle attached to a sufficiently high, short positive gap between consecutive zeta ordinates. The [Lean theorem](../LegendreConjecture/TrapTransfer.lean) assumes RH. The density applications additionally need positive-proportion results for short spacings.
 
 ---
 
@@ -21,7 +21,7 @@ $$\Delta_n \;:=\; (\gamma_{n+1} - \gamma_n)\frac{\log(\gamma_n / 2\pi)}{2\pi} \;
    $$\mathcal{R}_n \;:=\; \left(\frac{1}{2},\; \frac{1}{2} + \frac{c_*(\Delta_n) + \varepsilon}{\log(\gamma_n / 2\pi)}\right) \times (\gamma_n, \gamma_{n+1})$$
    contains **exactly one** zero $\rho' = \beta' + i\gamma'$ of $\zeta'(s)$ (simple).
 
-Because the open rectangles $\{\mathcal{R}_n\}$ are pairwise disjoint and disjoint from $\operatorname{Re}(s) = \frac{1}{2}$, the induced map from small consecutive $\zeta$-zero gaps ($\Delta_n \le \lambda$, counted with multiplicity) to $\zeta'$-zeros with $\beta' \le \frac{1}{2} + \frac{c_*(\lambda) + \varepsilon}{\log(\gamma_n / 2\pi)}$ is **100% injective**.
+Distinct positive gaps have disjoint open height intervals. Repeated ordinates contribute on the critical line, outside the open rectangles. A block of $m$ equal ordinates gives $m-1$ distinct gaps and one derivative zero of multiplicity $m-1$, so the count is preserved with multiplicities.
 
 ### Theorem 2 (New RH World Records for $m^-(c) > 0$)
 Combining Theorem 1 with the two sharpest RH positive-proportion small-spacing theorems (noting $\frac{\log T}{\log(\gamma_n/2\pi)} = 1 + O(\frac{1}{\log T})$ on $[T, 2T]$ and $N_1(2T) - N_1(T) \sim N(2T) - N(T)$):
@@ -42,7 +42,7 @@ Compared with Fan Ge (2017, Lemma 11 & Theorem 2), Theorem 1 extends the valid g
 
 ## 2. Complete Uniform Proof (Analytical Argument + Formalized Kernel Core)
 
-*Formalization boundary:* `LegendreConjecture/ZetaPrimeTrap.lean` formally proves the uniform two-pole Poisson kernel lower bound (`two_pole_kernel_gt_one_uniform`, Steps 1–2 below) and the certified numerical cutoffs (`bgmm_cutoff_lt/gt`, `dpc_cutoff_lt/gt`). The Hadamard-product, Stirling, Argument-Principle, and density-injection steps below are presented analytically.
+[ZetaPrimeTrap.lean](../LegendreConjecture/ZetaPrimeTrap.lean) proves the uniform two-pole bound and the numerical enclosures. [XiExpansion.lean](../LegendreConjecture/XiExpansion.lean) derives the genus-one logarithmic derivative under RH by subtracting its value at zero on expanding disks. [DigammaLimit.lean](../LegendreConjecture/DigammaLimit.lean) bounds the real digamma error by $20/t$ for $t\ge2$ throughout the strip. This follows by bounding the logarithmic slopes of the finite Euler approximants, passing differences of log norms to the limit and then taking the derivative.
 
 Let $\mathcal{L}_n := \log(\gamma_n / 2\pi)$ and $H(s) := \frac{2}{\mathcal{L}_n}\frac{\zeta'(s)}{\zeta(s)}$. By the Hadamard product for $\xi(s) = \frac{1}{2}s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)$ and Stirling's formula, uniformly for $\sigma \in [\frac{1}{2}, 1]$ and $t \in [\gamma_n, \gamma_{n+1}]$:
 $$\operatorname{Re} H(\sigma + it) \;=\; -1 + O\!\left(\frac{1}{T}\right) + \frac{1}{\pi}\sum_{\gamma} \frac{y}{y^2 + (x - x_\gamma)^2},$$
@@ -81,6 +81,9 @@ $$1 \;<\; \operatorname{twoPoleKernel}(c_*(\Delta) + \varepsilon,\; \Delta,\; x)
 Notice that the surplus $\inf_{0 \le \Delta \le \lambda,\, |x| \le \Delta/2} (g(x) - 1)$ is bounded strictly away from $0$ depending **only on $(\lambda, \varepsilon)$** (indeed $\frac{2}{c} - 1 \ge \frac{2}{c_*(\lambda)+\varepsilon} - 1 > 0$, and $\frac{4c}{c^2 + \pi^2\Delta^2} - 1 = \frac{\varepsilon(4 - 2c_*(\Delta) - \varepsilon)}{c^2 + \pi^2\Delta^2} \ge \frac{\varepsilon(2 - c_*(\lambda) - \varepsilon)}{4 + 4} > 0$), so $\operatorname{Re} H > 0$ strictly along the entire right edge of $\mathcal{R}_n$ for all $T \ge T_0(\lambda, \varepsilon)$ uniformly in $\Delta_n \le \lambda$!
 
 ### Step 3: Top, Bottom, and Left Edges + Argument Principle
+
+[ZetaTrapHadamard.lean](../LegendreConjecture/ZetaTrapHadamard.lean) gives the real-part series, and [ZetaTrapAnalytic.lean](../LegendreConjecture/ZetaTrapAnalytic.lean) proves the boundary signs and clears both corner poles. In Lean the cleared function divided by a linear function with one interior zero takes boundary values off the nonpositive real axis. Its principal logarithm therefore has zero total increment. The [rectangular argument principle](../LegendreConjecture/TrapArgument.lean) counts the remaining zeros with multiplicity using the [interior pole integral](../LegendreConjecture/TrapPole.lean). This gives the same count as the indentation argument below.
+
 - **Top & bottom edges ($x = \pm \frac{\Delta_n}{2}$, $0 < y \le y_1 = \frac{c}{2\pi}$):** The endpoint pole alone contributes $\frac{m_\gamma}{\pi y} \ge \frac{1}{\pi y_1} = \frac{2}{c} > 1$ uniformly (since $c < 2$), so $\operatorname{Re} H > 0$ strictly along both horizontal edges for $T \ge T_0(\lambda, \varepsilon)$.
 - **Left edge ($y = 0$, $x \in (-\frac{\Delta_n}{2}, \frac{\Delta_n}{2})$):** Since $\xi(\frac{1}{2} + it) \in \mathbb{R}$, $\operatorname{Re}\frac{\xi'}{\xi}(\frac{1}{2} + it) = 0$, so $\operatorname{Re} H(\frac{1}{2} + it) = -1 + O(T^{-1}) < 0$ strictly along the entire open left edge.
 - **Argument Principle on $\partial\mathcal{R}_n$** (counterclockwise, with tiny quarter-circle indentations around the simple poles $\rho_n, \rho_{n+1}$ of $H$, which have positive residues $\frac{2m_n}{\mathcal{L}_n}, \frac{2m_{n+1}}{\mathcal{L}_n} > 0$):
@@ -94,7 +97,7 @@ Notice that the surplus $\inf_{0 \le \Delta \le \lambda,\, |x| \le \Delta/2} (g(
 
 ## 3. Lean 4 Formalization Audit (`LegendreConjecture/ZetaPrimeTrap.lean`)
 
-All core definitions, algebraic/analytic lemmas, uniform lower bound, and certified numerical cutoffs are formally verified in `LegendreConjecture/ZetaPrimeTrap.lean` with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (7 `#guard_msgs in #print axioms` checks confirming dependence exclusively on `[propext, Classical.choice, Quot.sound]`):
+The following table covers the original kernel estimates and numerical cutoffs in [ZetaPrimeTrap.lean](../LegendreConjecture/ZetaPrimeTrap.lean). The analytic proof uses the additional modules linked above. [TrapMultiplicity.lean](../LegendreConjecture/TrapMultiplicity.lean) accounts for repeated ordinates. [TrapDensity.lean](../LegendreConjecture/TrapDensity.lean) gives a lower bound of order $X\log X$ for the derivative count at heights in $[X/2,X]$ with real part at most $1/2+c/\log X$ for $c>c_*(1/2)$, assuming RH and the dyadic spacing hypothesis. The spacing inputs and the asymptotic for $N_1$ used to express this as a proportion are external.
 
 | Lean Declaration (`ZetaPrimeTrap.*`) | Role |
 |---|---|

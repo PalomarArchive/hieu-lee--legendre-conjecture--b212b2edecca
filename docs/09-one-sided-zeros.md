@@ -1,6 +1,6 @@
 # A one-sided zero-sum test for empty square intervals
 
-The argument below gives a sufficient condition for Legendre under RH. A uniform estimate for the exceptional heights remains open. The [uniform window estimates](11-moving-zero-windows.md#what-lean-proves) now supply the mean-square step given a two-sided explicit-formula error at most one. The sharp low-cutoff cost still needs a finer density estimate.
+The argument below gives a sufficient condition for Legendre under RH. A uniform estimate for the exceptional heights remains open. The [uniform window estimates](11-moving-zero-windows.md#what-lean-proves) now supply the mean-square step given a two-sided explicit-formula error at most one. The [low-cutoff bound](../LegendreConjecture/LowCutoffCost.lean) uses the eventual mass bound on bins of any fixed width.
 
 ## Statement
 
@@ -111,7 +111,7 @@ uniformly in the integer anchor. It follows from $|E_n|=o(1)$ and (3), and the s
 
 ## What Lean checks
 
-[OneSidedZeros.lean](../LegendreConjecture/OneSidedZeros.lean) uses $A_n(t)=C_n(tT)/T$. The window is open at the lower endpoint, which has measure zero. Lean checks the kernel bounds, the sublinear contribution from proper prime powers, and the integral argument. The three inputs grouped in `AnchorEstimates` are a uniform bound $K$ in (3), the lower direction of (1) with loss $1/4000$, and the weighted negative part of the low kernel bounded by $4f(1/2)/\pi^2+1/4000$. [ExceptionalTransfer.lean](../LegendreConjecture/ExceptionalTransfer.lean) supplies the first two estimates eventually if the smooth discrepancy has absolute value at most $1/8000$ on the window. The [smooth explicit formula](19-positive-axis-formula.md) proves that this discrepancy vanishes under RH for $n\ge4$. The aggregate low-cutoff estimate remains on paper.
+[OneSidedZeros.lean](../LegendreConjecture/OneSidedZeros.lean) uses $A_n(t)=C_n(tT)/T$. The window is open at the lower endpoint, which has measure zero. Lean checks the kernel bounds, the sublinear contribution from proper prime powers, and the integral argument. The three inputs grouped in `AnchorEstimates` are a uniform bound $K$ in (3), the lower direction of (1) with loss $1/4000$, and the weighted negative part of the low kernel bounded by $4f(1/2)/\pi^2+1/4000$. [ExceptionalTransfer.lean](../LegendreConjecture/ExceptionalTransfer.lean) supplies the first two estimates eventually if the smooth discrepancy has absolute value at most $1/8000$ on the window. The [smooth explicit formula](19-positive-axis-formula.md) proves that this discrepancy vanishes under RH for $n\ge4$. [OneSidedTransfer.lean](../LegendreConjecture/OneSidedTransfer.lean) combines these facts with the aggregate estimate. Under RH, an empty interval eventually forces $|E_n|>1/510000000^2$. Proving a uniform upper bound of $1/510000000^2$ remains open.
 
 The [full-window argument](18-dyadic-cancellation.md) avoids this last estimate. It also proves unconditionally that only $O(\log^4 N)$ anchors per dyadic block can have even one exceptional cutoff in the original test. The sharper count for the signed average has exponent two. The quantifier over every sufficiently large anchor remains essential.
 
@@ -120,6 +120,12 @@ $$
  |E_n|>\left(\frac{1}{4000(1+(2/\pi)\sqrt K)}\right)^2 .
 $$
 An eventual measure limit of zero therefore suffices for the eventual statement. The all-index theorem requires a certified prefix through the index where all the tail bounds start. There is a concrete mismatch at $n=4097$. The term $r=3$ in [the proper-power budget](../LegendreConjecture/Frontier/SquarePsi.lean) alone gives $\log(n^2+2n)/(3n)>0.00135$, larger than $1/4000$. This is an upper bound on possible contamination. It says nothing about whether that interval actually contains a cube. A larger prefix or a sharper finite estimate is necessary to use this version of the criterion.
+
+[EffectiveCutoff.lean](../LegendreConjecture/EffectiveCutoff.lean) gives a different test starting at $n=4097$. Use the fixed smooth bump $\eta$ in that file, $T=n+2$ and a finite zero cutoff $H\ge\max(10,4\pi T)$. Write $A_{n,H}$ for `truncatedCutoffAverage`, $P_n$ for `cutoffPole`, $C_\eta$ for `compactMomentBound` and $B_n$ for `properPowerBound`. Under RH it suffices that for every $n>4096$ there exists such an $H$ with
+$$
+2 A_{n,H}+\frac{4\pi}{n^2}+\frac{79872 C_\eta}{T\sqrt H}+B_n<P_n .
+$$
+The cutoff formula in the file makes the term involving $H^{-1/2}$ at most any prescribed $\varepsilon>0$. The theorem uses the verified prefix directly. The displayed strict inequality is an open premise, and no numerical bound on the bump moment is assumed.
 
 ## Numerical check of the open condition
 

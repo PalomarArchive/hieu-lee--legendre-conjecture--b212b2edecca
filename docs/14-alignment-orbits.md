@@ -7,9 +7,9 @@ $$
 $$
 Count positive zeta ordinates with multiplicity. Persistent alignment means that $F_n$ stays close to zero on every long window in the sense specified below.
 
-**Results on paper, assuming RH.** A shift of the cutoff by $2\pi x$ almost reverses the sign of $F_n$ in mean square. For most $n$ we can exhibit two windows with opposite signs at heights $O(n^2)$. For arbitrary sequences of $n$ we characterize persistence exactly by the disappearance of a weighted mass of prime powers near $x$. Adding abc lets us count only primes. This last characterization explains the obstacle to proving Legendre by excluding persistence at every large $n$.
+**Results assuming RH.** A shift of the cutoff by $2\pi x$ almost reverses the sign of $F_n$ in mean square. For most $n$ we can exhibit two windows with opposite signs at heights $O(n^2)$. For arbitrary sequences of $n$ we characterize persistence exactly by the disappearance of a weighted mass of prime powers near $x$. Adding abc lets us count only primes. This last characterization explains the obstacle to proving Legendre by excluding persistence at every large $n$.
 
-**Scope of the Lean proofs.** The finite phase, window and resonance inequalities below are unconditional. The application to zeta zeros uses analytic estimates outside those proofs. No lower bound for the central prime mass at every anchor is proved here.
+**Scope of the Lean proofs.** The finite phase, window and resonance inequalities below are unconditional. [AlignmentOrbits.lean](../LegendreConjecture/AlignmentOrbits.lean) and [AlignmentLimit.lean](../LegendreConjecture/AlignmentLimit.lean) transfer the phase estimates to the actual zero sums under RH. Take $n\to\infty$, $a\ge1/2$, $1\le R\le\min(L,\sqrt n)$ and integers $1\le k\le R^2$. For $\sqrt{k}/R\to0$ it suffices that $\log((a+L)T+10)/T\to0$. The same limit then holds at the translated right endpoint $b=a+L+k\cdot 2\pi x/T$, since $k\le n$. The proof uses the [uniform moving-window residual bound](../LegendreConjecture/MovingEnergyControl.lean). The signed maximum and the inverse theorem for persistent alignment below are paper arguments. No lower bound for the central prime mass at every anchor is proved here.
 
 ## 1. Two estimates for a finite sum
 

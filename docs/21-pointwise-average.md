@@ -19,10 +19,10 @@ $$
 $$
 In particular $Q_n<0.6223$ eventually, including at exceptional indices. The [replay](../scripts/upstreams/checked/CriticalAverages.lean) supplies RH. The estimate does not need abc. There is no explicit starting index here.
 
-Two stronger estimates have different verification status.
+Lean also derives two stronger estimates from RH and the [short-interval inequality](../LegendreConjecture/IwaniecBins.lean) stated as an external hypothesis.
 
-* The [finite mesh estimate](../LegendreConjecture/PointwiseAverage.lean) gives $Q_n+M_n<3/5$ eventually under RH and a short-interval density estimate. The derivation of that input from Iwaniec's theorem uses a published result outside the Lean project.
-* The limiting integral argument below gives $\limsup (Q_n+M_n)\le 1/2+(36/11)I<0.599162$ under RH. This is a paper argument with a rational check of the constant.
+* The [finite mesh estimate](../LegendreConjecture/PointwiseAverage.lean) gives $Q_n+M_n<3/5$ eventually under RH and a short-interval density estimate. The [bin theorem](../LegendreConjecture/IwaniecBins.lean) derives that density estimate from the stated open-left inequality, including rounding and the possible prime at the left endpoint.
+* The [limiting estimate](../LegendreConjecture/IwaniecExterior.lean) gives $\limsup (Q_n+M_n)\le 1/2+(36/11)I$. The [numerical theorem](../LegendreConjecture/IwaniecLimit.lean) bounds this by $0.599162$. It uses [the full kernel integral](../LegendreConjecture/FullKernelIntegral.lean) and a finite Taylor upper bound for the central integral. The independent series check below gives a strict inequality.
 
 Neither upper bound gives $Q_n\le1/2+o(\log^{-3}n)$. The missing information concerns the central primes. If the proposed bound holds, the lower estimate forces $M_n\gg \log^{-3}n$. Since $g\le1$, this would give $\gg n/\log^4 n$ primes in **every** sufficiently large square interval.
 

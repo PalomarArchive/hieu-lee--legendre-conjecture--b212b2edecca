@@ -147,15 +147,21 @@ private theorem quadratic_tail_of_unit_bins {ι : Type*} (S : Finset ι) (b u : 
       apply mul_le_mul_of_nonneg_right _ hB
       exact (div_le_iff₀ hD0).mpr (by linarith only [hD])
 
-/-- The exterior prime sum is eventually bounded by four times the exterior
-integral of the positive part, up to any prescribed positive error. -/
-theorem probe_exterior_le {η : ℝ → ℝ} (hη : SmoothBump η) {f : ℝ → ℝ} (hf : Integrable f)
+/-- An eventual density cap on bounded logarithmic bins controls the exterior
+prime sum by the same multiple of the exterior positive-part integral. -/
+theorem probe_exterior_le_of_bin_mass {η : ℝ → ℝ} (hη : SmoothBump η)
+    {B : ℝ} (hB : 0 ≤ B)
+    (hbin : ∀ {D w δ : ℝ}, 2 ≤ D → 0 < w → 0 < δ →
+      ∀ᶠ n : ℕ in atTop, ∀ S ⊆ primeTerms n, ∀ x : ℝ,
+        (∀ m ∈ S, |logOffset n m| ≤ D ∧ x ≤ logOffset n m ∧ logOffset n m ≤ x + w) →
+        (∑ m ∈ S, primeWeight η n m) ≤ B * w + δ)
+    {f : ℝ → ℝ} (hf : Integrable f)
     (hl : ∀ u v : ℝ, |f u - f v| ≤ 4 * |u - v|)
     (ht : ∀ u : ℝ, 2 ≤ |u| → |f u| ≤ 2 / |u| ^ 2)
     {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, (∑ m ∈ primeTerms n with 1 < |logOffset n m|,
       primeWeight η n m * f (logOffset n m)) ≤
-      4 * (∫ x : ℝ in {x : ℝ | 1 < |x|}, max (f x) 0) + ε := by
+      B * (∫ x : ℝ in {x : ℝ | 1 < |x|}, max (f x) 0) + ε := by
   let I := ∫ x : ℝ in {x : ℝ | 1 < |x|}, max (f x) 0
   have hI : 0 ≤ I := integral_nonneg (fun _ ↦ le_max_right _ _)
   let D : ℝ := 2 + 72000 / ε
@@ -165,7 +171,7 @@ theorem probe_exterior_le {η : ℝ → ℝ} (hη : SmoothBump η) {f : ℝ → 
     apply (div_le_iff₀ hD0).mpr
     have hmul := (div_le_iff₀ he).mp (show 72000 / ε ≤ D by dsimp [D]; linarith)
     linarith only [hmul, mul_comm D ε]
-  let M := (2 * D + 1) * 2000
+  let M := B * (2 * D) + 1
   have hM : 0 < M := by dsimp [M]; positivity
   let w := ε / (12 * M)
   have hw : 0 < w := by dsimp [w]; positivity
@@ -180,7 +186,9 @@ theorem probe_exterior_le {η : ℝ → ℝ} (hη : SmoothBump η) {f : ℝ → 
     _ ≤ δ * (I + 1) := mul_le_mul_of_nonneg_left (by linarith) hδ.le
     _ = _ := by dsimp [δ]; field_simp [hI1.ne']
   filter_upwards [eventually_frequency_mass, eventually_ge_atTop (1 : ℕ),
-    probe_bin_mass hη hD hw (mul_pos hδ hw)] with n hmass hn hdensity
+    hbin hD hw (mul_pos hδ hw),
+    hbin hD (show 0 < 2 * D by positivity) (show 0 < (1 : ℝ) by norm_num)]
+    with n hmass hn hdensity hwindow
   let u := logOffset n
   let b := primeWeight η n
   let S := (primeTerms n).filter fun m ↦ 1 < |u m|
@@ -199,31 +207,37 @@ theorem probe_exterior_le {η : ℝ → ℝ} (hη : SmoothBump η) {f : ℝ → 
         1 le_rfl hn' x
   have hDc (m : ℕ) (hm : m ∈ T) : |u m| ≤ D := (mem_filter.mp hm).2
   have hcom_mass : (∑ m ∈ T, b m) ≤ M := by
-    have hfilter : T.filter (fun m ↦ -D ≤ u m ∧ u m ≤ -D + 2 * D) = T := by
-      apply filter_eq_self.mpr
-      intro m hm
-      obtain ⟨hlo, hhi⟩ := abs_le.mp (hDc m hm)
-      exact ⟨hlo, by linarith only [hhi]⟩
-    have hm := band_mass_of_unit_bins T b u (by norm_num : (0 : ℝ) ≤ 2000)
-      (show 0 ≤ 2 * D by positivity) (fun m _ ↦ hb m) (hunit T hT) (-D)
-    rwa [hfilter] at hm
+    refine hwindow T (hT.trans hS) (-D) (fun m hm ↦ ?_)
+    obtain ⟨hlo, hhi⟩ := abs_le.mp (hDc m hm)
+    exact ⟨hDc m hm, hlo, by linarith only [hhi]⟩
   have hcom :
-      (∑ m ∈ T, b m * f (u m)) ≤ (4 + δ) * I + 4 * w * M := by
+      (∑ m ∈ T, b m * f (u m)) ≤ (B + δ) * I + 4 * w * M := by
     have hs := exterior_smoothing T b u hf hl (fun m _ ↦ hb m)
       (fun m hm ↦ (mem_filter.mp (hT hm)).2) hw
-      (C := 4 * w + δ * w) (fun V hV x hx ↦
+      (C := B * w + δ * w) (fun V hV x hx ↦
         hdensity V (hV.trans (hT.trans hS)) x (fun m hm ↦ ⟨hDc m (hV hm), hx m hm⟩))
     rw [← add_mul, mul_div_cancel_right₀ _ hw.ne'] at hs
     exact hs.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left hcom_mass (by positivity)))
   have htail : (∑ m ∈ U, b m * f (u m)) ≤ ε / 3 :=
     (quadratic_tail_of_unit_bins U b u (by norm_num) hD (fun m _ ↦ hb m)
       (fun m hm ↦ lt_of_not_ge (mem_filter.mp hm).2) (hunit U hU) ht).trans htail_budget
-  change (∑ m ∈ S, b m * f (u m)) ≤ 4 * I + ε
+  change (∑ m ∈ S, b m * f (u m)) ≤ B * I + ε
   rw [← sum_filter_add_sum_filter_not S (fun m ↦ |u m| ≤ D)]
   calc
-    _ ≤ ((4 + δ) * I + 4 * w * M) + ε / 3 := add_le_add hcom htail
-    _ = 4 * I + δ * I + 4 * w * M + ε / 3 := by ring
+    _ ≤ ((B + δ) * I + 4 * w * M) + ε / 3 := add_le_add hcom htail
+    _ = B * I + δ * I + 4 * w * M + ε / 3 := by ring
     _ ≤ _ := by linarith only [hd_budget, hw_budget]
+
+/-- The exterior prime sum is eventually bounded by four times the exterior
+integral of the positive part, up to any prescribed positive error. -/
+theorem probe_exterior_le {η : ℝ → ℝ} (hη : SmoothBump η) {f : ℝ → ℝ} (hf : Integrable f)
+    (hl : ∀ u v : ℝ, |f u - f v| ≤ 4 * |u - v|)
+    (ht : ∀ u : ℝ, 2 ≤ |u| → |f u| ≤ 2 / |u| ^ 2)
+    {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, (∑ m ∈ primeTerms n with 1 < |logOffset n m|,
+      primeWeight η n m * f (logOffset n m)) ≤
+      4 * (∫ x : ℝ in {x : ℝ | 1 < |x|}, max (f x) 0) + ε :=
+  probe_exterior_le_of_bin_mass hη (by norm_num) (probe_bin_mass hη) hf hl ht he
 
 end LegendreConjecture.OneSidedZeros
 

@@ -44,6 +44,8 @@ Bound the squared sine sum by the squared modulus of the complex exponential sum
 
 ## What Lean proves
 
+[MovingEnergyControl.lean](../LegendreConjecture/MovingEnergyControl.lean) controls the sharp residual beyond the fixed cutoff window. [MovingEnergyGap.lean](../LegendreConjecture/MovingEnergyGap.lean) gives a window criterion in terms of a signed mean. If the mean of $Z$ is at most $1/2-\varepsilon$, Jensen's inequality gives at least $4\varepsilon^2 L$ for the squared positive deficit. The RH residual bound is at most $A^2 L\log^2((a+L)T+10)/T^2$ for some $A>0$. Requiring the logarithm divided by $T$ to be sufficiently small makes the residual cost smaller than the deficit. Finding such windows at every large anchor is the missing input.
+
 The proof of [uniform frequency mass](../LegendreConjecture/FrequencyMass.lean) uses an elementary [upper sieve](../LegendreConjecture/IntervalUpperSieve.lean). For sufficiently large integer $H$ and $H\le A$, $A+H\le H^6$, it gives
 $$
 \sum_{A<m\le A+H}\Lambda(m)\le100H.
@@ -64,4 +66,4 @@ $$
 $$
 The right-hand integral is the actual positive error squared. This inequality holds without a pointwise error hypothesis.
 
-[The resulting criterion](../LegendreConjecture/LongWindowCriterion.lean) requires a fixed $\delta>0$ for which the reverse strict inequality holds on a sufficiently long window at every sufficiently large anchor. More precisely, for every required minimum length, the starting anchor may depend on that length. Establishing this separation remains open. The comparison alone gives neither an explicit-formula error rate nor a lower bound for the left-hand side. The full two-sided quantitative rate in (1) is still a paper argument.
+[The resulting criterion](../LegendreConjecture/LongWindowCriterion.lean) requires a fixed $\delta>0$ for which the reverse strict inequality holds on a sufficiently long window at every sufficiently large anchor. More precisely, for every required minimum length, the starting anchor may depend on that length. Establishing this separation remains open. For the two-sided rate in (1), [`moving_empty_energy_rate_of_rh`](../LegendreConjecture/MovingEnergyGap.lean) combines RH and abc to prove the estimate for all sufficiently large empty anchors, uniformly in $a,L$. The formal bound uses $\log n$ in the second term and $\log(10+(a+L)T)$ in the third, which give the same asymptotic rate.

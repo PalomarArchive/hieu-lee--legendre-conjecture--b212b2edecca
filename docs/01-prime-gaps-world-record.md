@@ -15,6 +15,8 @@ This document presents the self-contained mathematical proofs and machine-verifi
 
 ---
 
+The [large-value transfer](../LegendreConjecture/GapLargeValues.lean) converts a bound for separated ordinates into a continuous level-set bound. The [dyadic mass transfer](../LegendreConjecture/GapMassTransfer.lean) bounds the sum of large gaps using exceptional sets of prime-free starts. These are separate from the extremal-function certificates below. The separated Guth–Maynard bound is a premise. The mass proof also accepts variance or sparse comparison bounds. With exponent $0.049$ in `SparseRoughComparisonExceptions`, `record_runs_of_roughComparison` yields the exponents $0.098+\varepsilon$ for the count of empty intervals and $0.902-\varepsilon$ for runs of nonempty intervals. Deriving this sparse comparison still requires the analytic estimates and sieve argument. See the [proof guide](16-checked-inputs.md).
+
 ## 1. Headline Theorems & Historical Progression
 
 Recall the short-interval Brun–Titchmarsh constant in fixed arithmetic progressions $b \pmod q$ ($\gcd(b, q) = 1$),

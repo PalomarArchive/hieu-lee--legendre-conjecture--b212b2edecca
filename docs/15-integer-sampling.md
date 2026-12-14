@@ -2,7 +2,7 @@
 
 The [moving-window test](14-alignment-orbits.md) pays a price for probing only the midpoint. Here the center runs over **all** integers $m$ between the squares. The first formula gives a robust threshold at each center, with nonnegative weights on cumulative cosine sums under RH. A second construction reduces the height using a sieve, at the cost of potentially severe cancellation. Neither construction proves that some sample passes the threshold.
 
-These are asymptotic paper arguments. In the versions without RH, both coordinates of each nontrivial zero $\rho=\beta+i\gamma$ are inputs. Zeros are counted with multiplicities. No effective starting point or error budget for approximate zero data is asserted.
+[SamplingTransfer.lean](../LegendreConjecture/SamplingTransfer.lean) proves the first reconstruction and classification under RH. The version with off-line zeros and the shorter sieve construction remain paper arguments. Zeros are counted with multiplicities. The threshold for classification is asymptotic and assumes exact zero data.
 
 ## 1. A finite formula for the von Mangoldt function
 
@@ -41,7 +41,7 @@ $$
  |\operatorname{sinc}(\pi v)|\le |v|/m,\qquad
  |f(v)|\le \frac1{ma^4|v|^3}.
 $$
-[IntegerSampling.lean](../LegendreConjecture/IntegerSampling.lean) checks these inequalities. [SamplingLeakage.lean](../LegendreConjecture/SamplingLeakage.lean) proves a total arithmetic error at most $128\log m/(ma^4)$ for $m\ge3$ and $a>0$. The finite sample may use any set of positive integers containing $m$ in $|\log(k/m)|\le1$ and any taper of absolute value at most one with value one at $m$. For $ma^4>512$ the arithmetic sample passes the three-quarter-log threshold exactly at primes. The equality with a reconstruction from zeros still requires the analytic steps below.
+[IntegerSampling.lean](../LegendreConjecture/IntegerSampling.lean) checks these inequalities. [SamplingLeakage.lean](../LegendreConjecture/SamplingLeakage.lean) proves a total arithmetic error at most $128\log m/(ma^4)$ for $m\ge3$ and $a>0$. The finite sample may use any set of positive integers containing $m$ in $|\log(k/m)|\le1$ and any taper of absolute value at most one with value one at $m$. For $ma^4>512$ the arithmetic sample passes the three-quarter-log threshold exactly at primes. The RH reconstruction uses [Fourier inversion](../LegendreConjecture/SamplingFourier.lean), a [localization estimate](../LegendreConjecture/SamplingLocalization.lean), and a [zero-tail bound](../LegendreConjecture/SamplingTruncation.lean). [IntegerReconstruction.lean](../LegendreConjecture/IntegerReconstruction.lean) adds the pole, trivial zeros and leakage errors.
 
 For $|\tau|\le1/2$ write $R_\tau(z)=\eta(z)e^{\tau z}-1-\tau z$. Taylor's theorem and the linear tails give $|R_\tau^{(j)}(z)|\ll |z|^{2-j}$ for $j=0,1,2$ with the constant bound for $j=2$. Each of $f,f',f''$ is $O_a((1+|v|)^{-5})$. The function $f(v)R_\tau(v/m)$ and its first two derivatives therefore have $L^1$ norms $O_a(m^{-2})$. Two integrations by parts give
 $$
@@ -57,7 +57,7 @@ $$
  \{m\in I_n\cap\mathbb N:D_m>(3/4)\log m\}
  =\{p\in I_n:p\text{ prime}\}.
 $$
-[SampledPrimeCount.lean](../LegendreConjecture/SampledPrimeCount.lean) proves the set equality under the pointwise error hypothesis $|D_m-\Lambda(m)|<(\log m)/4$. No prime-power list is needed for that threshold.
+[SampledPrimeCount.lean](../LegendreConjecture/SampledPrimeCount.lean) proves the set equality under the pointwise error hypothesis $|D_m-\Lambda(m)|<(\log m)/4$. No prime-power list is needed for that threshold. Under RH, `reconstruction_error_of_rh` gives a constant $C_a>0$ and the error $C_a\log m/m$ for every $m\ge6$. The strict threshold therefore applies as soon as $m>4C_a$ in this range. The theorem does not give a numerical value for $C_a$.
 
 There is also a single additive statistic. For $I_n=(n^2,(n+1)^2)$ let
 $$
